@@ -6,7 +6,7 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const app = express();
 require('dotenv').config();
-const port = process.env.DB_PORT;
+const port = process.env.HOST_PORT || 4000;
 
 //middelware dependencies
 app.use(cors());
@@ -16,6 +16,12 @@ app.use(cookieParser());
 app.use(express.json());
 
 //database credentials
+if (!process.env.DB_USERNAME || !process.env.DB_PASSWORD || !process.env.DB_HOSTNAME || !process.env.DB_DATABASE) {
+    console.log('Error: Missing database credentials');
+    process.exit(1);
+}else {
+    console.log('Database credentials found');
+}
 const username = process.env.DB_USERNAME;
 const password = process.env.DB_PASSWORD;
 const hostname = process.env.DB_HOSTNAME;
@@ -102,7 +108,7 @@ app.get('/api/getReptiles', async (req, res) => {
         res.send(reptiles);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("got reptile: " + req.body + " at " + Date.now());
 });
 
 app.get('/api/getBirds', async (req, res) => {
@@ -111,7 +117,7 @@ app.get('/api/getBirds', async (req, res) => {
         res.send(birds);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("got bird: " + req.body + " at " + Date.now());
 });
 
 app.get('/api/getProducts', async (req, res) => {
@@ -120,7 +126,7 @@ app.get('/api/getProducts', async (req, res) => {
         res.send(products);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("got product: " + req.body + " at " + Date.now());
 });
 
 app.get('/api/getFood', async (req, res) => {
@@ -129,7 +135,7 @@ app.get('/api/getFood', async (req, res) => {
         res.send(food);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("got food: " + req.body + " at " + Date.now());
 });
 
 
@@ -141,7 +147,7 @@ app.post('/api/addReptile', async (req, res) => {
         res.status(201).send(savedReptile);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("added reptile: " + req.body + " at " + Date.now());
 });
 
 app.post('/api/addBird', async (req, res) => {
@@ -151,7 +157,7 @@ app.post('/api/addBird', async (req, res) => {
         res.status(201).send(savedBird);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("added bird: " + req.body + " at " + Date.now());
 });
 
 app.post('/api/addProduct', async (req, res) => {
@@ -161,7 +167,7 @@ app.post('/api/addProduct', async (req, res) => {
         res.status(201).send(savedProduct);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("added product: " + req.body + " at " + Date.now());
 });
 
 app.post('/api/addFood', async (req, res) => {
@@ -171,7 +177,7 @@ app.post('/api/addFood', async (req, res) => {
         res.status(201).send(savedFood);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("added food: " + req.body + " at " + Date.now());
 });
 
 //PUT Methods
@@ -187,7 +193,7 @@ app.put('/api/updateReptile/:id', async (req, res) => {
         res.status(200).send(updatedReptile);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("updated reptile: " + req.body + " at " + Date.now());
 });
 
 app.put('/api/updateBird/:id', async (req, res) => {
@@ -202,7 +208,7 @@ app.put('/api/updateBird/:id', async (req, res) => {
         res.status(200).send(updatedBird);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("updated bird: " + req.body + " at " + Date.now());
 });
 
 app.put('/api/updateProduct/:id', async (req, res) => {
@@ -217,7 +223,7 @@ app.put('/api/updateProduct/:id', async (req, res) => {
         res.status(200).send(updatedProduct);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("updated product: " + req.body + " at " + Date.now());
 });
 
 app.put('/api/updateFood/:id', async (req, res) => {
@@ -232,7 +238,7 @@ app.put('/api/updateFood/:id', async (req, res) => {
         res.status(200).send(updatedFood);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("updated food: " + req.body + " at " + Date.now());
 });
 
 
@@ -250,7 +256,7 @@ app.delete('/api/deleteReptile/:id', async (req, res) => {
         res.status(200).send(deletedReptile);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("deleted reptile: " + req.body + " at " + Date.now());
 });
 
 app.delete('/api/deleteBird/:id', async (req, res) => {
@@ -266,7 +272,7 @@ app.delete('/api/deleteBird/:id', async (req, res) => {
         res.status(200).send(deletedBird);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("deleted bird: " + req.body + " at " + Date.now());
 });
 
 app.delete('/api/deleteProduct/:id', async (req, res) => {
@@ -282,7 +288,7 @@ app.delete('/api/deleteProduct/:id', async (req, res) => {
         res.status(200).send(deletedProduct);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("deleted product: " + req.body + " at " + Date.now());
 });
 
 app.delete('/api/deleteFood/:id', async (req, res) => {
@@ -298,12 +304,27 @@ app.delete('/api/deleteFood/:id', async (req, res) => {
         res.status(200).send(deletedFood);
     } catch (err) {
         console.log('Error:', err);
-    }
+    } console.log("deleted food: " + req.body + " at " + Date.now());
 });
 
 //PORT
-app.listen(port, () => {
+const server = app.listen(port, () => {
     console.log(`Server running on port ${port}`);
 });
 
+const shutdown = () => {
+    console.log('Shutting down server...');
+    server.close(() => { // Close the server
+        console.log('Server shut down.');
+    });
+
+    // If server hasn't finished in 10 seconds, shut down process forcefully
+    setTimeout(() => {
+        console.error('Forcing server shutdown...');
+        process.exit(1); // Force shutdown
+    }, 10000);
+};
+
+process.on('SIGINT', shutdown); // Listen for interrupt signal (Ctrl+C)
+process.on('SIGTERM', shutdown); // Listen for terminate signal (kill)
 
