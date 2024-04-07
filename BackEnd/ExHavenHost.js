@@ -100,7 +100,9 @@ const OrderModel = mongoose.model('Order', orderSchema);
 //METHODS
 //
 
-
+app.get('/', (req, res) => {
+    res.json({ message: 'Welcome to the ExHaven API',message2: 'Please use the https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/endpoint to access the API' });
+  });
 //GET Methods
 app.get('/api/getReptiles', async (req, res) => {
     try {
