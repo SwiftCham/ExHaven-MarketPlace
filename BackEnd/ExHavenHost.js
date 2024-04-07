@@ -6,7 +6,7 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const app = express();
 require('dotenv').config();
-const port = process.env.HOST_PORT || 4000;
+const port = process.env.PORT || 4000;
 
 //middelware dependencies
 app.use(cors());
@@ -14,7 +14,7 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.json());
-
+ 
 //database credentials
 if (!process.env.DB_USERNAME || !process.env.DB_PASSWORD || !process.env.DB_HOSTNAME || !process.env.DB_DATABASE) {
     console.log('Error: Missing database credentials');
