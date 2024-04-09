@@ -40,7 +40,7 @@ const ViewBirds = () => {
         {birds.map((bird) => {
           if (bird.stock > 0) {
             return (
-              <div className='col-sm-4 mb-3' key={bird.id}>
+              <div className='col-sm-4 mb-3' key={bird._id}>
                 <Card className="h-100 product-card">
                   <Card.Img variant="top" src={bird.image} className='product-img' />
                   <Card.Body>
