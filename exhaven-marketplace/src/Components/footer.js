@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import Container from 'react-bootstrap/Container';
 import Nav from 'react-bootstrap/Nav';
@@ -19,9 +19,31 @@ const Footer = () => {
     const handlePrivacyClose = () => setShowPrivacy(false);
     const handleContactClose = () => setShowContact(false);
 
+    //State to manage the visibility of the footer
+    const [showFooter, setShowFooter] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => {
+            const bottomPosition = document.body.offsetHeight;
+            const scrolledPosition = window.innerHeight + window.scrollY;
+            const threshold = 50; // You can adjust the threshold as needed
+    
+            // Check if the scroll position is within the threshold of the bottom
+            if (scrolledPosition >= bottomPosition - threshold) {
+                setShowFooter(true);
+            } else {
+                setShowFooter(false);
+            }
+        };
+    
+        window.addEventListener('scroll', onScroll);
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
+
     return (
         <>
-            <footer className="footer mt-auto py-3 bg-light" style={{ position: "fixed", bottom: 0, width: "100%" }}>
+            <footer className={`footer mt-auto py-3 bg-light ${showFooter ? 'show' : ''}`}>
                 <Container>
                     <Nav className="justify-content-center">
                         <Nav.Item>
