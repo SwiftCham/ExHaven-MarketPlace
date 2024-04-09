@@ -1,14 +1,15 @@
 
 import React, { useEffect, useState } from 'react';
 import Card from 'react-bootstrap/Card';
-import { useNavigate } from 'react-router-dom';
+import { useCart } from './cart-context';
 
 
 const ViewBirds = () => {
 
   const API_URI = "https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/getBirds"
-  const navigate = useNavigate();
   const [birds, setBirds] = useState([]);
+
+  const {addToCart} = useCart();
  
   const fetchBirds = () => {
     fetch(API_URI)
@@ -26,6 +27,10 @@ const ViewBirds = () => {
 
     return () => clearInterval(interval); 
   }, []);
+
+  const handleAddToCart = (bird) => {
+    addToCart(bird);
+  };
 
   return (
     <div className='main-content'>
@@ -50,7 +55,7 @@ const ViewBirds = () => {
                       </Card.Text>
                     </div>
                     <Card.Text>Stock: {bird.stock}</Card.Text>
-                    <button className='buy-button' onClick={() => { navigate("/add-to-cart", { state: { bird: bird } }); }}>Add to Cart</button>
+                    <button className='buy-button' onClick={() => { handleAddToCart(bird); }}>Add to Cart</button>
                   </Card.Body>
                 </Card>
               </div>

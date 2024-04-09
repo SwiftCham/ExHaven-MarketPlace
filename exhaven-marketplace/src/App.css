@@ -80,17 +80,55 @@
   }
 }
 
-/* Add this to your main stylesheet */
 .footer {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: -100px; /* Adjust this value to match the negative height of your footer */
+  bottom: -100px;
   width: 100%;
-  transition: bottom 0.3s; /* This ensures the sliding effect */
-  /* Add any additional styling you need for the footer here */
+  transition: bottom 0.3s; 
+  
 }
 
 .footer.show {
-  bottom: 0; /* This will move the footer up to be fully visible */
+  bottom: 0; 
+}
+
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid #ccc;
+}
+
+.cart-item button {
+  background-color: #f8f9fa;
+  color: #333;
+  border: 1px solid #ddd;
+  padding: 0.25rem 0.75rem;
+  margin-left: 0.5rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.cart-item button:hover {
+  background-color: #e9ecef;
+}
+
+
+.subtract-btn {
+  background-color: #ffeecf;
+  color: #daa520; 
+}
+
+.remove-btn {
+  background-color: #ffcfcf;
+  color: #d9534f; 
+}
+
+.cart-item button i {
+  margin-right: 5px;
 }

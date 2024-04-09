@@ -6,13 +6,29 @@ import Nav from 'react-bootstrap/esm/Nav';
 import Container from 'react-bootstrap/Container';
 import { Carousel } from 'react-bootstrap';
 import { Modal, Button } from 'react-bootstrap';
+import { useCart } from './cart-context';
 
 // import logo from '/EXHAVENLOGO.png';
 
+const CartItem = ({ item }) => {
+    const { subtractFromCart, removeFromCart } = useCart();
+
+    return (
+        <div className="cart-item">
+            <span>{item.name} - Qty: {item.quantity}</span>
+            <button onClick={() => subtractFromCart(item)}>-</button>
+            <button onClick={() => removeFromCart(item)}>Remove</button>
+        </div>
+    );
+};
+
 const NavbarWithSearch = () => {
+
+    const { cartItems } = useCart();
+
     const [searchTerm, setSearchTerm] = useState(''); // State for the search term
     const navigate = useNavigate(); // Used to navigate to different pages
-    
+
     const [showCart, setShowCart] = useState(false);
     const [showLogin, setShowLogin] = useState(false);
 
@@ -31,14 +47,15 @@ const NavbarWithSearch = () => {
         navigate(`/search?query=${encodeURIComponent(searchTerm)}`);
     };
 
+
     return (
         <div>
             <div className="logo-container" style={{ textAlign: 'center' }}>
-                <img 
+                <img
                     src="/EXHAVENLOGO.png"
-                    alt="ExHaven Logo" 
-                    style={{ maxWidth: '50%', height: 'auto' }} 
-                    
+                    alt="ExHaven Logo"
+                    style={{ maxWidth: '50%', height: 'auto' }}
+
                 />
             </div>
             <Navbar className='navbar'>
@@ -70,9 +87,13 @@ const NavbarWithSearch = () => {
                     <Modal.Title>Cart</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    //TODO: Add cart items here
-                    <br /><br /><br /><br /><br />
-                    <br /><br /><br /><br /><br />
+                    {cartItems.length > 0 ? (
+                        cartItems.map((item) => (
+                            <CartItem key={item._id} item={item} />
+                        ))
+                    ) : (
+                        <p>Your cart is empty.</p>
+                    )}
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={handleCartClose} as={Link} to="/order-confirmation">
@@ -112,7 +133,7 @@ const NavbarWithSearch = () => {
             </Modal>
 
         </div>
-        
+
     );
 };
 

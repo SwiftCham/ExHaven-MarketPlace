@@ -16,11 +16,13 @@ import OrderConfirmation from './Components/order-confirmation';
 import Login from './Components/login';
 import AdminPage from './Components/admin-page';
 import Footer from './Components/footer';
+import { CartProvider } from './Components/cart-context';
 
 
 function App() {
   return (
     <BrowserRouter>
+    <CartProvider>
       <>
         <NavbarWithSearch /> {/* calls on navbar */}
 
@@ -43,6 +45,7 @@ function App() {
         <Footer /> {/* calls on footer */}
 
       </>
+      </CartProvider>
     </BrowserRouter>
   );
 }

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Card from 'react-bootstrap/Card';
 import './search-results.css'
@@ -8,7 +7,6 @@ import './search-results.css'
 const SearchResults = () => {
     const [results, setResults] = useState({ movies: [], music: [] }); //state for search results
     const location = useLocation();  //used to get the current location
-    const navigate = useNavigate(); //used to navigate to different pages
 
     // Extract the search query from the URL
     const searchQuery = new URLSearchParams(location.search).get('query'); //gets search query from URL
