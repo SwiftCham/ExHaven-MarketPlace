@@ -6,7 +6,7 @@ const Home = () => {
 
     useEffect(() => {
         // Fetch trending items from the API
-        fetch('/api/getCarouselItems')
+        fetch('https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/getBirds')
             .then(response => response.json())
             .then(data => setTrendingItems(data))
             .catch(error => console.log(error));

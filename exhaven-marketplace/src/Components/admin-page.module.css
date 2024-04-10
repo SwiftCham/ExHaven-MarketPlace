@@ -1,0 +1,53 @@
+
+.container {
+    background-color: #1a1a1a;
+    color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+  }
+  
+  h1 {
+    text-align: center;
+    color: #f0ad4e;
+  }
+  
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  label, select, input[type=submit] {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: none;
+    border-radius: 5px;
+  }
+  
+  input, select {
+    background-color: #333;
+    color: #fff;
+  }
+  
+  input[type=text], input[type=number], select {
+    height: 40px;
+  }
+  
+  input[type=submit] {
+    background-color: #f0ad4e;
+    color: #000;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  
+  input[type=submit]:hover {
+    background-color: #e09645;
+  }
+  
+  input[type=text]::placeholder, input[type=number]::placeholder {
+    color: #bbb;
+  }
+  
+  /* Add any additional styles or overrides as needed */
+  
