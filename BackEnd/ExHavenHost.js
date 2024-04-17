@@ -9,7 +9,7 @@ const app = express();
 require('dotenv').config();
 const port = process.env.PORT || 4000;
 const bcrypt = require('bcryptjs');
-const saltrounds = 10;
+const saltRounds = 10;
 
 //middelware dependencies
 app.use(cors());
