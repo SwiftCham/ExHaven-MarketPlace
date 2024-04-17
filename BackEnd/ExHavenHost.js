@@ -163,7 +163,7 @@ app.get('/api/getFood', async (req, res) => {
 
 
 //POST Methods
-app.post('/api/addReptile', adminOnly, async (req, res) => {
+app.post('/api/addReptile', async (req, res) => {
     try {
         const newReptile = new ReptileModel(req.body); //creates new reptile object
         const savedReptile = await newReptile.save(); //saves new reptile to mongodb
@@ -173,7 +173,7 @@ app.post('/api/addReptile', adminOnly, async (req, res) => {
     } console.log("added reptile: " + req.body + " at " + Date.now());
 });
 
-app.post('/api/addBird', adminOnly, async (req, res) => {
+app.post('/api/addBird', async (req, res) => {
     try {
         const newBird = new BirdModel(req.body); //creates new bird object
         const savedBird = await newBird.save(); //saves new bird to mongodb
@@ -183,7 +183,7 @@ app.post('/api/addBird', adminOnly, async (req, res) => {
     } console.log("added bird: " + req.body + " at " + Date.now());
 });
 
-app.post('/api/addProduct', adminOnly, async (req, res) => {
+app.post('/api/addProduct', async (req, res) => {
     try {
         const newProduct = new ProductModel(req.body); //creates new product object
         const savedProduct = await newProduct.save(); //saves new product to mongodb
@@ -193,7 +193,7 @@ app.post('/api/addProduct', adminOnly, async (req, res) => {
     } console.log("added product: " + req.body + " at " + Date.now());
 });
 
-app.post('/api/addFood', adminOnly, async (req, res) => {
+app.post('/api/addFood', async (req, res) => {
     try {
         const newFood = new FoodModel(req.body); //creates new food object
         const savedFood = await newFood.save(); //saves new food to mongodb
@@ -204,7 +204,7 @@ app.post('/api/addFood', adminOnly, async (req, res) => {
 });
 
 //PUT Methods
-app.put('/api/updateReptile/:id', adminOnly, async (req, res) => {
+app.put('/api/updateReptile/:id', async (req, res) => {
     try {
         const updatedReptile = await ReptileModel.findByIdAndUpdate(
             req.params.id, //finds reptile by id
@@ -219,7 +219,7 @@ app.put('/api/updateReptile/:id', adminOnly, async (req, res) => {
     } console.log("updated reptile: " + req.body + " at " + Date.now());
 });
 
-app.put('/api/updateBird/:id', adminOnly, async (req, res) => {
+app.put('/api/updateBird/:id', async (req, res) => {
     try {
         const updatedBird = await BirdModel.findByIdAndUpdate(
             req.params.id, //finds bird by id
@@ -234,7 +234,7 @@ app.put('/api/updateBird/:id', adminOnly, async (req, res) => {
     } console.log("updated bird: " + req.body + " at " + Date.now());
 });
 
-app.put('/api/updateProduct/:id', adminOnly, async (req, res) => {
+app.put('/api/updateProduct/:id', async (req, res) => {
     try {
         const updatedProduct = await ProductModel.findByIdAndUpdate(
             req.params.id, //finds product by id
@@ -249,7 +249,7 @@ app.put('/api/updateProduct/:id', adminOnly, async (req, res) => {
     } console.log("updated product: " + req.body + " at " + Date.now());
 });
 
-app.put('/api/updateFood/:id', adminOnly, async (req, res) => {
+app.put('/api/updateFood/:id', async (req, res) => {
     try {
         const updatedFood = await FoodModel.findByIdAndUpdate(
             req.params.id, //finds food by id
@@ -266,7 +266,7 @@ app.put('/api/updateFood/:id', adminOnly, async (req, res) => {
 
 
 //DELETE Methods
-app.delete('/api/deleteReptile/:id', adminOnly, async (req, res) => {
+app.delete('/api/deleteReptile/:id', async (req, res) => {
     try {
         const deletedReptile = await ReptileModel.findByIdAndDelete(
             req.params.id,
@@ -282,7 +282,7 @@ app.delete('/api/deleteReptile/:id', adminOnly, async (req, res) => {
     } console.log("deleted reptile: " + req.body + " at " + Date.now());
 });
 
-app.delete('/api/deleteBird/:id', adminOnly, async (req, res) => {
+app.delete('/api/deleteBird/:id', async (req, res) => {
     try {
         const deletedBird = await BirdModel.findByIdAndDelete(
             req.params.id,
@@ -298,7 +298,7 @@ app.delete('/api/deleteBird/:id', adminOnly, async (req, res) => {
     } console.log("deleted bird: " + req.body + " at " + Date.now());
 });
 
-app.delete('/api/deleteProduct/:id', adminOnly, async (req, res) => {
+app.delete('/api/deleteProduct/:id', async (req, res) => {
     try {
         const deletedProduct = await ProductModel.findByIdAndDelete(
             req.params.id,
@@ -314,7 +314,7 @@ app.delete('/api/deleteProduct/:id', adminOnly, async (req, res) => {
     } console.log("deleted product: " + req.body + " at " + Date.now());
 });
 
-app.delete('/api/deleteFood/:id', adminOnly, async (req, res) => {
+app.delete('/api/deleteFood/:id', async (req, res) => {
     try {
         const deletedFood = await FoodModel.findByIdAndDelete(
             req.params.id,
