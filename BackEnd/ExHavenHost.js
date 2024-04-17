@@ -352,29 +352,24 @@ app.post('/api/register', async (req, res) => {
 });
 
 app.post('/api/login', async (req, res) => {
-    console.log(req.body);
     try {
-        const { email, password } = req.body;
-        if (typeof email !== 'string' || typeof password !== 'string') {
-            return res.status(400).json({ error: 'Email and password are required' });
-        }
-        const trimmedEmail = email.trim().toLowerCase(); 
+        const { username, password } = req.body;
+        const trimmedUsername = username.trim().toLowerCase(); 
         const trimmedPassword = password.trim();
-        const user = await UserModel.findOne({ email: trimmedEmail });
+        
+        const user = await UserModel.findOne({ username: trimmedUsername });
 
-      
         if (user && await bcrypt.compare(trimmedPassword, user.password)) {
-            req.session.userId = user._id;
+            req.session.userId = user._id;  
             req.session.username = user.username;
             req.session.isAdmin = user.admin;
 
-            
             res.json({ message: 'Login successful', isAdmin: user.admin });
         } else {
             res.status(401).json({ error: 'Invalid credentials' });
         }
     } catch (err) {
-        console.error('Error during login:', err.message);
+        console.error('Error during login:', err);
         res.status(500).json({ error: 'Internal server error', message: err.message });
     }
 });
