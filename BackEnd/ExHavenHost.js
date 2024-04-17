@@ -363,7 +363,7 @@ app.post('/api/login', async (req, res) => {
 
             res.status(200).send({ message: 'Login successful', isAdmin: user.admin });
         } else {
-            res.status(401).send('Invalid credentials');
+            res.status(401).json({'Invalid credentials'});
         }
     } catch (err) {
         console.error('Error:', err);
