@@ -352,8 +352,12 @@ app.post('/api/register', async (req, res) => {
 });
 
 app.post('/api/login', async (req, res) => {
+    console.log(req.body);
     try {
         const { email, password } = req.body;
+        if (typeof email !== 'string' || typeof password !== 'string') {
+            return res.status(400).json({ error: 'Email and password are required' });
+        }
         const trimmedEmail = email.trim().toLowerCase(); 
         const trimmedPassword = password.trim();
         const user = await UserModel.findOne({ email: trimmedEmail });
