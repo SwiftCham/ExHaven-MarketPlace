@@ -8,7 +8,7 @@ const session = require('express-session');
 const app = express();
 require('dotenv').config();
 const port = process.env.PORT || 4000;
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const saltrounds = 10;
 
 //middelware dependencies
