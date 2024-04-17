@@ -21,7 +21,7 @@ app.use(session({
     secret: process.env.SESSION_SECRET || 'secret',
     resave: false,
     saveUninitialized: true,
-    cookie: { secure: 'auto' }
+    cookie: { secure: 'auto', httpOnly: true }
 }));
 
 //database credentials
@@ -52,7 +52,7 @@ const userSchema = new mongoose.Schema({
     username: String,
     password: String,
     email: String,
-    admin: { tyoe: Boolean, default: false }
+    admin: { type: Boolean, default: false }
 });
 
 const reptileSchema = new mongoose.Schema({
