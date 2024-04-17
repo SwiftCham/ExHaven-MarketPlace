@@ -354,23 +354,26 @@ app.post('/api/register', async (req, res) => {
 app.post('/api/login', async (req, res) => {
     try {
         const { email, password } = req.body;
-        const user = await UserModel.findOne({ email });
+        const trimmedEmail = email.trim().toLowerCase(); 
+        const trimmedPassword = password.trim();
+        const user = await UserModel.findOne({ email: trimmedEmail });
 
-        if (user && await bcrypt.compare(password, user.password)) {
-            req.session.userId = user._id; 
+      
+        if (user && await bcrypt.compare(trimmedPassword, user.password)) {
+            req.session.userId = user._id;
             req.session.username = user.username;
             req.session.isAdmin = user.admin;
 
-            res.json({ message: 'Login successful', isAdmin: user.admin }); 
+            
+            res.json({ message: 'Login successful', isAdmin: user.admin });
         } else {
             res.status(401).json({ error: 'Invalid credentials' });
         }
     } catch (err) {
-        console.error('Error:', err);
+        console.error('Error during login:', err);
         res.status(500).json({ error: 'Internal server error' });
     }
 });
-
 
 
 //PORT
