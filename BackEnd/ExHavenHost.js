@@ -109,6 +109,10 @@ const OrderModel = mongoose.model('Order', orderSchema);
 //METHODS
 //
 
+async function isEmailUnique(email) {
+    const user = await UserModel.findOne({ email: email });
+    return !user; 
+}
 const adminOnly = (req, res, next) => {
     if (req.session && req.session.isAdmin) {
         next();
