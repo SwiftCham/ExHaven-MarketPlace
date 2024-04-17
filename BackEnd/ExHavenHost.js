@@ -4,9 +4,12 @@ const bodyParser = require('body-parser');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const session = require('express-session');
 const app = express();
 require('dotenv').config();
 const port = process.env.PORT || 4000;
+const bcrypt = require('bcrypt');
+const saltrounds = 10;
 
 //middelware dependencies
 app.use(cors());
@@ -14,12 +17,18 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.json());
- 
+app.use(session({
+    secret: process.env.SESSION_SECRET || 'secret',
+    resave: false,
+    saveUninitialized: true,
+    cookie: { secure: 'auto' }
+}));
+
 //database credentials
 if (!process.env.DB_USERNAME || !process.env.DB_PASSWORD || !process.env.DB_HOSTNAME || !process.env.DB_DATABASE) {
     console.log('Error: Missing database credentials');
     process.exit(1);
-}else {
+} else {
     console.log('Database credentials found');
 }
 const username = process.env.DB_USERNAME;
@@ -43,7 +52,7 @@ const userSchema = new mongoose.Schema({
     username: String,
     password: String,
     email: String,
-    admin: Boolean
+    admin: { tyoe: Boolean, default: false }
 });
 
 const reptileSchema = new mongoose.Schema({
@@ -101,8 +110,8 @@ const OrderModel = mongoose.model('Order', orderSchema);
 //
 
 app.get('/', (req, res) => {
-    res.json({ message: 'Welcome to the ExHaven API',message2: 'Please use the https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/endpoint to access the API' });
-  });
+    res.json({ message: 'Welcome to the ExHaven API', message2: 'Please use the https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/endpoint to access the API' });
+});
 //GET Methods
 app.get('/api/getReptiles', async (req, res) => {
     try {
@@ -142,7 +151,7 @@ app.get('/api/getFood', async (req, res) => {
 
 
 //POST Methods
-app.post('/api/addReptile', async (req, res) => {
+app.post('/api/addReptile', adminOnly, async (req, res) => {
     try {
         const newReptile = new ReptileModel(req.body); //creates new reptile object
         const savedReptile = await newReptile.save(); //saves new reptile to mongodb
@@ -152,7 +161,7 @@ app.post('/api/addReptile', async (req, res) => {
     } console.log("added reptile: " + req.body + " at " + Date.now());
 });
 
-app.post('/api/addBird', async (req, res) => {
+app.post('/api/addBird', adminOnly, async (req, res) => {
     try {
         const newBird = new BirdModel(req.body); //creates new bird object
         const savedBird = await newBird.save(); //saves new bird to mongodb
@@ -162,7 +171,7 @@ app.post('/api/addBird', async (req, res) => {
     } console.log("added bird: " + req.body + " at " + Date.now());
 });
 
-app.post('/api/addProduct', async (req, res) => {
+app.post('/api/addProduct', adminOnly, async (req, res) => {
     try {
         const newProduct = new ProductModel(req.body); //creates new product object
         const savedProduct = await newProduct.save(); //saves new product to mongodb
@@ -172,7 +181,7 @@ app.post('/api/addProduct', async (req, res) => {
     } console.log("added product: " + req.body + " at " + Date.now());
 });
 
-app.post('/api/addFood', async (req, res) => {
+app.post('/api/addFood', adminOnly, async (req, res) => {
     try {
         const newFood = new FoodModel(req.body); //creates new food object
         const savedFood = await newFood.save(); //saves new food to mongodb
@@ -183,9 +192,9 @@ app.post('/api/addFood', async (req, res) => {
 });
 
 //PUT Methods
-app.put('/api/updateReptile/:id', async (req, res) => {
+app.put('/api/updateReptile/:id', adminOnly, async (req, res) => {
     try {
-        const updatedReptile = await ReptileModel.findByIdAndUpdate (
+        const updatedReptile = await ReptileModel.findByIdAndUpdate(
             req.params.id, //finds reptile by id
             req.body, //updates reptile with new data
             { new: true }
@@ -198,9 +207,9 @@ app.put('/api/updateReptile/:id', async (req, res) => {
     } console.log("updated reptile: " + req.body + " at " + Date.now());
 });
 
-app.put('/api/updateBird/:id', async (req, res) => {
+app.put('/api/updateBird/:id', adminOnly, async (req, res) => {
     try {
-        const updatedBird = await BirdModel.findByIdAndUpdate (
+        const updatedBird = await BirdModel.findByIdAndUpdate(
             req.params.id, //finds bird by id
             req.body, //updates bird with new data
             { new: true }
@@ -213,9 +222,9 @@ app.put('/api/updateBird/:id', async (req, res) => {
     } console.log("updated bird: " + req.body + " at " + Date.now());
 });
 
-app.put('/api/updateProduct/:id', async (req, res) => {
+app.put('/api/updateProduct/:id', adminOnly, async (req, res) => {
     try {
-        const updatedProduct = await ProductModel.findByIdAndUpdate (
+        const updatedProduct = await ProductModel.findByIdAndUpdate(
             req.params.id, //finds product by id
             req.body, //updates product with new data
             { new: true }
@@ -228,9 +237,9 @@ app.put('/api/updateProduct/:id', async (req, res) => {
     } console.log("updated product: " + req.body + " at " + Date.now());
 });
 
-app.put('/api/updateFood/:id', async (req, res) => {
+app.put('/api/updateFood/:id', adminOnly, async (req, res) => {
     try {
-        const updatedFood = await FoodModel.findByIdAndUpdate (
+        const updatedFood = await FoodModel.findByIdAndUpdate(
             req.params.id, //finds food by id
             req.body, //updates food with new data
             { new: true }
@@ -245,7 +254,7 @@ app.put('/api/updateFood/:id', async (req, res) => {
 
 
 //DELETE Methods
-app.delete('/api/deleteReptile/:id', async (req, res) => {
+app.delete('/api/deleteReptile/:id', adminOnly, async (req, res) => {
     try {
         const deletedReptile = await ReptileModel.findByIdAndDelete(
             req.params.id,
@@ -261,7 +270,7 @@ app.delete('/api/deleteReptile/:id', async (req, res) => {
     } console.log("deleted reptile: " + req.body + " at " + Date.now());
 });
 
-app.delete('/api/deleteBird/:id', async (req, res) => {
+app.delete('/api/deleteBird/:id', adminOnly, async (req, res) => {
     try {
         const deletedBird = await BirdModel.findByIdAndDelete(
             req.params.id,
@@ -277,7 +286,7 @@ app.delete('/api/deleteBird/:id', async (req, res) => {
     } console.log("deleted bird: " + req.body + " at " + Date.now());
 });
 
-app.delete('/api/deleteProduct/:id', async (req, res) => {
+app.delete('/api/deleteProduct/:id', adminOnly, async (req, res) => {
     try {
         const deletedProduct = await ProductModel.findByIdAndDelete(
             req.params.id,
@@ -293,7 +302,7 @@ app.delete('/api/deleteProduct/:id', async (req, res) => {
     } console.log("deleted product: " + req.body + " at " + Date.now());
 });
 
-app.delete('/api/deleteFood/:id', async (req, res) => {
+app.delete('/api/deleteFood/:id', adminOnly, async (req, res) => {
     try {
         const deletedFood = await FoodModel.findByIdAndDelete(
             req.params.id,
@@ -308,6 +317,53 @@ app.delete('/api/deleteFood/:id', async (req, res) => {
         console.log('Error:', err);
     } console.log("deleted food: " + req.body + " at " + Date.now());
 });
+
+//User registration
+app.post('/api/register', async (req, res) => {
+    try {
+        const { username, password, email } = req.body;
+
+        if (!(await isEmailUnique(email))) {
+            return res.status(400).send('Email already in use');
+        }
+
+        const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+        const newUser = new UserModel({ username, password: hashedPassword, email });
+        const savedUser = await newUser.save();
+
+        res.status(201).send({ userId: savedUser._id });
+    } catch (err) {
+        console.error('Error:', err);
+        res.status(500).send('Internal server error');
+    }
+});
+
+app.post('/api/login', async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        const user = await UserModel.findOne({ email });
+
+        if (user && await bcrypt.compare(password, user.password)) {
+            req.session.userId = user._id;
+            req.session.username = user.username;
+            req.session.isAdmin = user.admin;
+
+            res.status(200).send({ message: 'Login successful', isAdmin: user.admin });
+        } else {
+            res.status(401).send('Invalid credentials');
+        }
+    } catch (err) {
+        console.error('Error:', err);
+        res.status(500).send('Internal server error');
+    }
+});
+
+const adminOnly = (req, res, next) => {
+    if (!req.session.isAdmin) {
+        return res.status(403).send('Admin access only');
+    } next();
+};
 
 //PORT
 const server = app.listen(port, () => {
