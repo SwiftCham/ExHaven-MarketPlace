@@ -109,6 +109,14 @@ const OrderModel = mongoose.model('Order', orderSchema);
 //METHODS
 //
 
+const adminOnly = (req, res, next) => {
+    if (req.session && req.session.isAdmin) {
+        next();
+    } else {
+        res.status(403).send('Admin only');
+    }
+};
+
 app.get('/', (req, res) => {
     res.json({ message: 'Welcome to the ExHaven API', message2: 'Please use the https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/endpoint to access the API' });
 });
@@ -359,11 +367,6 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-const adminOnly = (req, res, next) => {
-    if (!req.session.isAdmin) {
-        return res.status(403).send('Admin access only');
-    } next();
-};
 
 //PORT
 const server = app.listen(port, () => {
