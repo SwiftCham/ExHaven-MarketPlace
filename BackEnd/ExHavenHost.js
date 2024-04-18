@@ -396,7 +396,7 @@ const generateToken = (user) => {
 
             if (user && await bcrypt.compare(trimmedPassword, user.password)) {
                 const token = generateToken(user);
-                res.cookie('token', token, { httpOnly: true, sameSite: 'lax' });
+                res.cookie('token', token, { httpOnly: true, sameSite: 'none' });
 
                 res.json({ message: 'Login successful', isAdmin: user.admin });
             } else {
@@ -408,6 +408,7 @@ const generateToken = (user) => {
         }
     });
     app.get('/api/logout', (req, res) => {
+        res.clearCookie('token');
         res.json({ message: 'Logged out' });
     });
 
