@@ -401,6 +401,23 @@ app.post('/api/remove-from-cart', (req, res) => {
   res.json({ cart: req.session.cart });
 });
 
+app.post('/api/subtract-from-cart', (req, res) => {
+    const { itemId } = req.body;
+    if (req.session.cart) {
+        const itemIndex = req.session.cart.findIndex(item => item._id === itemId);
+        if (itemIndex > -1) {
+            req.session.cart[itemIndex].quantity -= 1;
+            if (req.session.cart[itemIndex].quantity <= 0) {
+                req.session.cart.splice(itemIndex, 1); // Remove item if quantity is 0
+            }
+        }
+        res.json({ cart: req.session.cart });
+    } else {
+        res.status(400).send('Cart not found');
+    }
+});
+
+
 app.get('/api/get-cart', (req, res) => {
   res.json({ cart: req.session.cart || [] });
 });
