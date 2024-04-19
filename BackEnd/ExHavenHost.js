@@ -379,6 +379,17 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
+app.post('/api/logout', (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.error('Session destruction error:', err);
+            return res.status(500).send('Could not log out, server error');
+        }
+        res.clearCookie('connect.sid'); // the name of the cookie where express stores its session id
+        res.json({ message: 'Logged out successfully' });
+    });
+});
+
 app.get('/api/check-session', (req, res) => {
     if (req.session.userId) {
         UserModel.findById(req.session.userId, (err, user) => {
