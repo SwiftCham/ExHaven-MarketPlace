@@ -478,6 +478,23 @@ app.get('/api/get-shipping-info', async (req, res) => {
     }
 });
 
+app.post('/api/clear-cart', (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).send('User not authenticated');
+    }
+
+    req.session.cart = [];
+
+    UserModel.findByIdAndUpdate(req.session.userId, { $set: { cart: [] } }, { new: true })
+        .then(() => {
+            res.json({ message: 'Cart cleared successfully', cart: req.session.cart });
+        })
+        .catch(error => {
+            console.error('Error clearing the cart:', error);
+            res.status(500).send('Failed to clear the cart');
+        });
+});
+
 //PORT
 const server = app.listen(port, () => {
     console.log(`Server running on port ${port}`);
