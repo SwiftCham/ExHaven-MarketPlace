@@ -1,4 +1,3 @@
-//imports
 const express = require('express');
 const bodyParser = require('body-parser');
 const cookieParser = require('cookie-parser');
@@ -378,45 +377,6 @@ app.post('/api/login', async (req, res) => {
         res.status(500).json({ error: 'Internal server error', message: err.message });
     }
 });
-
-app.post('/api/logout', (req, res) => {
-    req.session.destroy((err) => {
-        if (err) {
-            console.error('Session destruction error:', err);
-            return res.status(500).send('Could not log out, server error');
-        }
-        res.clearCookie('connect.sid'); // the name of the cookie where express stores its session id
-        res.json({ message: 'Logged out successfully' });
-    });
-});
-
-app.get('/api/check-session', (req, res) => {
-    if (req.session.userId) {
-        UserModel.findById(req.session.userId, (err, user) => {
-            if (err) {
-                console.error(err);
-                res.status(500).json({ error: 'Internal server error' });
-            } else if (user) {
-                res.json({
-                    isLoggedIn: true,
-                    isAdmin: user.admin,
-                    user: {
-                        id: user._id,
-                        username: user.username,
-                        email: user.email,
-                    }
-                });
-            } else {
-                req.session.destroy();
-                res.clearCookie('connect.sid'); 
-                res.json({ isLoggedIn: false });
-            }
-        });
-    } else {
-        res.json({ isLoggedIn: false });
-    }
-});
-
 
 
 //PORT
