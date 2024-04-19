@@ -55,7 +55,15 @@ const userSchema = new mongoose.Schema({
     username: String,
     password: String,
     email: String,
-    admin: { type: Boolean, default: false }
+    admin: { type: Boolean, default: false },
+    shippingInfo: {
+        addressLine1: String,
+        addressLine2: String,
+        city: String,
+        state: String,
+        postCode: String,
+        country: String
+    }
 });
 
 const reptileSchema = new mongoose.Schema({
@@ -420,6 +428,35 @@ app.post('/api/subtract-from-cart', (req, res) => {
 
 app.get('/api/get-cart', (req, res) => {
   res.json({ cart: req.session.cart || [] });
+});
+
+app.post('/api/update-shipping-info', async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).send('User not authenticated');
+    }
+    try {
+        const shippingInfo = req.body;
+        const updatedUser = await UserModel.findByIdAndUpdate(req.session.userId, {
+            $set: { shippingInfo }
+        }, { new: true });
+        res.json({ message: "Shipping information updated", shippingInfo: updatedUser.shippingInfo });
+    } catch (error) {
+        console.error('Error updating shipping information:', error);
+        res.status(500).send('Failed to update shipping information');
+    }
+});
+
+app.get('/api/get-shipping-info', async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).send('User not authenticated');
+    }
+    try {
+        const user = await UserModel.findById(req.session.userId);
+        res.json({ shippingInfo: user.shippingInfo });
+    } catch (error) {
+        console.error('Error fetching shipping information:', error);
+        res.status(500).send('Failed to fetch shipping information');
+    }
 });
 
 //PORT
