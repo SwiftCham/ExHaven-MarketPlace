@@ -376,7 +376,10 @@ app.post('/api/login', async (req, res) => {
             req.session.username = user.username;
             req.session.isAdmin = user.admin;
 
-            res.json({ message: 'Login successful', isAdmin: user.admin });
+            req.session.cart = user.cart || [];
+            req.session.shippingInfo = user.shippingInfo || {};
+
+            res.json({ message: 'Login successful', isAdmin: user.admin, cart: req.session.cart, shippingInfo: req.session.shippingInfo });
         } else {
             res.status(401).json({ error: 'Invalid credentials' });
         }
@@ -385,6 +388,22 @@ app.post('/api/login', async (req, res) => {
         res.status(500).json({ error: 'Internal server error', message: err.message });
     }
 });
+
+app.post('/api/logout', (req, res) => {
+    if (req.session) {
+        req.session.cart = [];
+        req.session.shippingInfo = null;
+    }
+    req.session.destroy(err => {
+        if (err) {
+            console.error('Session destruction error:', err);
+            return res.status(500).send('Could not log out, server error');
+        }
+        res.clearCookie('connect.sid');
+        res.json({ message: 'Logged out successfully' });
+    });
+});
+
 
 app.post('/api/add-to-cart', (req, res) => {
   const { item } = req.body;
