@@ -390,16 +390,12 @@ app.post('/api/login', async (req, res) => {
 });
 
 app.post('/api/logout', (req, res) => {
-    if (req.session) {
-        req.session.cart = [];
-        req.session.shippingInfo = null;
-    }
-    req.session.destroy(err => {
+    req.session.destroy((err) => {
         if (err) {
             console.error('Session destruction error:', err);
             return res.status(500).send('Could not log out, server error');
         }
-        res.clearCookie('connect.sid');
+        res.clearCookie('connect.sid'); // the name of the cookie where express stores its session id
         res.json({ message: 'Logged out successfully' });
     });
 });
