@@ -379,6 +379,34 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
+app.get('/api/check-session', (req, res) => {
+    if (req.session.userId) {
+        UserModel.findById(req.session.userId, (err, user) => {
+            if (err) {
+                console.error(err);
+                res.status(500).json({ error: 'Internal server error' });
+            } else if (user) {
+                res.json({
+                    isLoggedIn: true,
+                    isAdmin: user.admin,
+                    user: {
+                        id: user._id,
+                        username: user.username,
+                        email: user.email,
+                    }
+                });
+            } else {
+                req.session.destroy();
+                res.clearCookie('connect.sid'); 
+                res.json({ isLoggedIn: false });
+            }
+        });
+    } else {
+        res.json({ isLoggedIn: false });
+    }
+});
+
+
 
 //PORT
 const server = app.listen(port, () => {
