@@ -378,6 +378,32 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
+app.post('/api/add-to-cart', (req, res) => {
+  const { item } = req.body;
+  if (!req.session.cart) {
+    req.session.cart = [];
+  }
+  
+  const existingItemIndex = req.session.cart.findIndex(i => i._id === item._id);
+  if (existingItemIndex > -1) {
+    req.session.cart[existingItemIndex].quantity += 1;
+  } else {
+    item.quantity = 1;
+    req.session.cart.push(item);
+  }
+  
+  res.json({ cart: req.session.cart });
+});
+
+app.post('/api/remove-from-cart', (req, res) => {
+  const { itemId } = req.body;
+  req.session.cart = req.session.cart.filter(item => item._id !== itemId);
+  res.json({ cart: req.session.cart });
+});
+
+app.get('/api/get-cart', (req, res) => {
+  res.json({ cart: req.session.cart || [] });
+});
 
 //PORT
 const server = app.listen(port, () => {
