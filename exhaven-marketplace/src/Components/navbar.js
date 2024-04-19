@@ -7,6 +7,7 @@ import Container from 'react-bootstrap/Container';
 import { Carousel } from 'react-bootstrap';
 import { Modal, Button } from 'react-bootstrap';
 import { useCart } from './cart-context';
+import { useAuth } from './AuthContext';
 
 // import logo from '/EXHAVENLOGO.png';
 
@@ -26,17 +27,31 @@ const NavbarWithSearch = () => {
 
     const { cartItems } = useCart();
 
-    const [searchTerm, setSearchTerm] = useState(''); // State for the search term
-    const navigate = useNavigate(); // Used to navigate to different pages
+    const [searchTerm, setSearchTerm] = useState('');
+    const navigate = useNavigate();
 
     const [showCart, setShowCart] = useState(false);
     const [showLogin, setShowLogin] = useState(false);
+
+    const { login, isLoggedIn, logout } = useAuth();
 
 
     const handleCartOpen = () => setShowCart(true);
     const handleCartClose = () => setShowCart(false);
     const handleLoginOpen = () => setShowLogin(true);
     const handleLoginClose = () => setShowLogin(false);
+    const [loginUsername, setLoginUsername] = useState('');
+    const [loginPassword, setLoginPassword] = useState('');
+    const [registerUsername, setRegisterUsername] = useState('');
+    const [registerEmail, setRegisterEmail] = useState('');
+    const [registerPassword, setRegisterPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const handleLoginUsernameChange = (e) => setLoginUsername(e.target.value);
+    const handleLoginPasswordChange = (e) => setLoginPassword(e.target.value);
+    const handleRegisterUsernameChange = (e) => setRegisterUsername(e.target.value);
+    const handleRegisterPasswordChange = (e) => setRegisterPassword(e.target.value);
+    const handleConfirmPasswordChange = (e) => setConfirmPassword(e.target.value);
+    const handleRegisterEmailChange = (e) => setRegisterEmail(e.target.value);
 
     const handleSearchChange = (e) => { // Updates the search term when the user types in the search box
         setSearchTerm(e.target.value);  //updates search term
@@ -45,6 +60,71 @@ const NavbarWithSearch = () => {
     const handleSearchSubmit = (e) => {
         e.preventDefault();
         navigate(`/search?query=${encodeURIComponent(searchTerm)}`);
+    };
+
+    const handleLoginSubmit = async () => {
+        try {
+            const response = await fetch('https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username: loginUsername,
+                    password: loginPassword,
+                }),
+                credentials: 'include'
+            });
+            if (response.ok) {
+                const data = await response.json();
+                login(data); 
+                console.log('Login success:', data);
+                handleLoginClose();
+            } else {
+                let errorData = 'Login failed: Unknown error';
+                if (response.headers.get('content-type')?.includes('application/json')) {
+                    errorData = await response.json();
+                }
+                console.error('Login failed:', errorData);
+            }
+        } catch (error) {
+            console.error('An unexpected error occurred:', error);
+        }
+    };
+    
+    const handleRegisterSubmit = async (e) => {
+        e.preventDefault();
+        if (registerPassword !== confirmPassword) {
+            alert('Passwords do not match!');
+            return;
+        }
+        try {
+            const response = await fetch('https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    email: registerEmail,
+                    username: registerUsername,
+                    password: registerPassword,
+                }),
+            });
+            if (!response.ok) {
+                throw new Error(`Registration failed HTTP status: ${response.status}`);
+            }
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new TypeError('Failed to register: expected JSON response');
+            }
+
+
+            const data = await response.json();
+            console.log('Registration success:', data);
+            handleLoginClose();
+        } catch (error) {
+            console.error('Registration failed:', error);
+        }
     };
 
 
@@ -110,20 +190,34 @@ const NavbarWithSearch = () => {
                     <Modal.Title>Login/Register</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    <h3>Login</h3>
-                    <input type="text" placeholder="Username" />
+                    {!isLoggedIn ? (
+                        <div>
+                            <div>
+                                <h3>Login</h3>
+                                <input type="text" placeholder="Username" value={loginUsername} onChange={handleLoginUsernameChange} />
+                                <p></p>
+                                <input type="password" placeholder="Password" value={loginPassword} onChange={handleLoginPasswordChange} />
+                                <p></p>
+                                <button onClick={handleLoginSubmit}>Login</button>
+                            </div>
+                            <p></p>
+                            <div>
+                                <h3>Register</h3>
+                                <input type="text" placeholder="Email" value={registerEmail} onChange={handleRegisterEmailChange} />
+                                <p></p>
+                                <input type="text" placeholder="Username" value={registerUsername} onChange={handleRegisterUsernameChange} />
+                                <p></p>
+                                <input type="password" placeholder="Password" value={registerPassword} onChange={handleRegisterPasswordChange} />
+                                <input type="password" placeholder="Confirm Password" value={confirmPassword} onChange={handleConfirmPasswordChange} />
+                                <p></p>
+                                <button type="button" onClick={handleRegisterSubmit}>Register</button>
+                            </div>
+                        </div>
+                    ) : (
+                        <button onClick={logout}>Logout</button>
+                    )}
                     <p></p>
-                    <input type="password" placeholder="Password" />
-                    <p></p>
-                    <button>Login</button>
 
-                    <h3>Register</h3>
-                    <input type="text" placeholder="Username" />
-                    <p></p>
-                    <input type="password" placeholder="Password" />
-                    <input type="password" placeholder="Confirm Password" />
-                    <p></p>
-                    <button>Register</button>
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={handleLoginClose}>

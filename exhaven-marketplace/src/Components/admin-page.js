@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useAuth } from './AuthContext'; // Ensure this path is correct
 import styles from './admin-page.module.css';
+
 const AdminPage = () => {
     const [action, setAction] = useState('add');
     const [itemType, setItemType] = useState('birds');
     const [items, setItems] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
-
     const [formData, setFormData] = useState({
         name: '',
         image: '',
@@ -15,14 +16,15 @@ const AdminPage = () => {
         stock: ''
     });
 
-    //endpoint links to the backend
+    const { isAdmin } = useAuth();
+
     const apiEndpoints = {
         add: {
             birds: 'https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/addBird',
             reptiles: 'https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/addReptile',
             products: 'https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/addProduct',
             food: 'https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/addFood'
-        }, 
+        },
         get: {
             birds: 'https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/getBirds',
             reptiles: 'https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/getReptiles',
@@ -43,14 +45,12 @@ const AdminPage = () => {
         }
     };
 
-    //fetches items from the backend
     useEffect(() => {
-        if (action !== 'add') {
+        if (isAdmin && action !== 'add') { // Ensure that items are fetched only if the user is an admin and not adding a new item
             fetchItems(itemType);
         }
-    }, [itemType, action]);
+    }, [itemType, action, isAdmin]);
 
-    //handles the change in action
     const handleActionChange = (e) => {
         setAction(e.target.value);
         setSelectedItem(null);
@@ -90,7 +90,6 @@ const AdminPage = () => {
         });
     };
 
-    
     const fetchItems = (type) => {
         const endpoint = apiEndpoints.get[type];
         fetch(endpoint)
@@ -107,9 +106,12 @@ const AdminPage = () => {
         }));
     };
 
-    //handles the submit of the form
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (!isAdmin) {
+            alert("You are not authorized to perform this action.");
+            return;
+        }
         let endpoint = apiEndpoints[action][itemType];
         let method = 'POST';
         let body = JSON.stringify(formData);
@@ -149,6 +151,15 @@ const AdminPage = () => {
             console.error('Error:', error);
         });
     };
+
+    if (!isAdmin) {
+        return (
+            <div className={styles.container}>
+                <h1>Access Denied</h1>
+                <p>You do not have the necessary permissions to access this page.</p>
+            </div>
+        );
+    }
 
     return (
         <div className={styles.container}>
