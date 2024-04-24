@@ -283,20 +283,26 @@ app.put('/api/update-user', async (req, res) => {
         }
 
         const { email, password } = req.body;
+
+       
         const hashedPassword = await bcrypt.hash(password, saltRounds);
 
+       
         const updatedUser = await UserModel.findByIdAndUpdate(
             req.session.userId, // Find user by id
             { $set: { email, password: hashedPassword } }, 
             { new: true }
         );
 
+        
         if (!updatedUser) {
             return res.status(404).send('User not found');
         }
 
+        
         res.status(200).json({ message: 'User updated successfully', user: updatedUser });
     } catch (error) {
+        
         console.error('Error updating user:', error);
         res.status(500).send('Failed to update user');
     }
