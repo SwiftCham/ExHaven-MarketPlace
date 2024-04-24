@@ -167,19 +167,18 @@ app.get('/api/getFood', async (req, res) => {
 
 // Get user information endpoint
 app.get('/api/user', async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).send('Unauthorized');
+    }
     try {
-        if (!req.session.userId) {
-            return res.status(401).send('User not authenticated');
-        }
         const user = await UserModel.findById(req.session.userId);
-
         if (!user) {
             return res.status(404).send('User not found');
         }
-        res.status(200).json({ user });
+        res.json({ user: { username: user.username, email: user.email, admin: user.admin } });
     } catch (error) {
-        console.error('Error fetching user:', error);
-        res.status(500).send('Failed to fetch user');
+        console.error('Error fetching user data:', error);
+        res.status(500).send('Internal server error');
     }
 });
 
