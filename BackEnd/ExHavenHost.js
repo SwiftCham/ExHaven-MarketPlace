@@ -55,15 +55,7 @@ const userSchema = new mongoose.Schema({
     username: String,
     password: String,
     email: String,
-    admin: { type: Boolean, default: false },
-    shippingInfo: {
-        addressLine1: String,
-        addressLine2: String,
-        city: String,
-        state: String,
-        postCode: String,
-        country: String
-    }
+    admin: { type: Boolean, default: false }
 });
 
 const reptileSchema = new mongoose.Schema({
@@ -294,26 +286,32 @@ app.put('/api/updateFood/:id', async (req, res) => {
     } console.log("updated food: " + req.body + " at " + Date.now());
 });
 
-app.put('/api/update-user', async (req, res) => {
-    try {
-        if (!req.session.userId) {
-            return res.status(401).send('User not authenticated');
-        }
+app.put('/api/update-user-details', async (req, res) => {
+    if (!req.session.userId) {
+        return res.status(401).send('User not authenticated');
+    }
 
-        const { email, password } = req.body;
-        const hashedPassword = await bcrypt.hash(password, saltRounds);
-        const updatedUser = await UserModel.findByIdAndUpdate(
-            req.session.userId, // Find user by id
-            { $set: { email, password: hashedPassword } }, 
-            { new: true }
-        );
-        if (!updatedUser) {
+    try {
+        const { username, email, password, newPassword } = req.body;
+        const user = await UserModel.findById(req.session.userId);
+
+        if (!user) {
             return res.status(404).send('User not found');
         }
-        res.status(200).json({ message: 'User updated successfully', user: updatedUser });
+
+        if (password && newPassword && await bcrypt.compare(password, user.password)) {
+            const hashedNewPassword = await bcrypt.hash(newPassword, saltRounds);
+            user.password = hashedNewPassword;
+        }
+
+        user.username = username || user.username;
+        user.email = email || user.email;
+
+        await user.save();
+        res.json({ message: 'User details updated successfully' });
     } catch (error) {
-        console.error('Error updating user:', error);
-        res.status(500).send('Failed to update user');
+        console.error('Error updating user details:', error);
+        res.status(500).send('Failed to update user details');
     }
 });
 
@@ -483,35 +481,6 @@ app.post('/api/subtract-from-cart', (req, res) => {
 
 app.get('/api/get-cart', (req, res) => {
   res.json({ cart: req.session.cart || [] });
-});
-
-app.put('/api/update-shipping-info', async (req, res) => {
-    if (!req.session.userId) {
-        return res.status(401).send('User not authenticated');
-    }
-    try {
-        const shippingInfo = req.body.shippingInfo;
-        const updatedUser = await UserModel.findByIdAndUpdate(req.session.userId, {
-            $set: { shippingInfo }
-        }, { new: true });
-        res.json({ message: "Shipping information updated", shippingInfo: updatedUser.shippingInfo });
-    } catch (error) {
-        console.error('Error updating shipping information:', error);
-        res.status(500).send('Failed to update shipping information');
-    }
-});
-
-app.get('/api/get-shipping-info', async (req, res) => {
-    if (!req.session.userId) {
-        return res.status(401).send('User not authenticated');
-    }
-    try {
-        const user = await UserModel.findById(req.session.userId);
-        res.json({ shippingInfo: user.shippingInfo });
-    } catch (error) {
-        console.error('Error fetching shipping information:', error);
-        res.status(500).send('Failed to fetch shipping information');
-    }
 });
 
 app.post('/api/clear-cart', (req, res) => {
