@@ -287,22 +287,30 @@ app.put('/api/updateFood/:id', async (req, res) => {
 
 app.put('/api/update-user-details', async (req, res) => {
     if (!req.session.userId) {
+        console.log('Update failed: User not authenticated');
         return res.status(401).send('User not authenticated');
     }
 
     try {
         const { username, email, password, newPassword } = req.body;
+        console.log(`Attempting to update user details for user ID: ${req.session.userId}`);
+        
         const user = await UserModel.findById(req.session.userId);
-
         if (!user) {
+            console.log('Update failed: User not found');
             return res.status(404).send('User not found');
         }
+
+        let passwordUpdated = false;
 
         if (password && newPassword) {
             if (await bcrypt.compare(password, user.password)) {
                 const hashedNewPassword = await bcrypt.hash(newPassword, saltRounds);
                 user.password = hashedNewPassword;
+                passwordUpdated = true;
+                console.log('Password update successful');
             } else {
+                console.log('Update failed: Current password is incorrect');
                 return res.status(403).send('Current password is incorrect');
             }
         }
@@ -311,6 +319,7 @@ app.put('/api/update-user-details', async (req, res) => {
         user.email = email || user.email;
 
         await user.save();
+        console.log(`User details updated successfully for user ID: ${user._id}, Password Updated: ${passwordUpdated}`);
         res.json({ message: 'User details updated successfully', username: user.username, email: user.email });
     } catch (error) {
         console.error('Error updating user details:', error);
