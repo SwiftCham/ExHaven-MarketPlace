@@ -405,15 +405,28 @@ app.post('/api/register', async (req, res) => {
 app.post('/api/login', async (req, res) => {
     try {
         const { username, password } = req.body;
+        console.log('Login attempt:', { username });
+
         const user = await UserModel.findOne({ username: username.trim().toLowerCase() });
+        console.log('User found:', user ? user.username : 'No user found with that username');
 
-        if (user && await bcrypt.compare(password, user.password)) {
-            req.session.userId = user._id;  
-            req.session.username = user.username;
-            req.session.isAdmin = user.admin;
+        if (user) {
+            const passwordMatch = await bcrypt.compare(password, user.password);
+            console.log('Password match:', passwordMatch);
 
-            res.json({ message: 'Login successful', isAdmin: user.admin });
+            if (passwordMatch) {
+                req.session.userId = user._id;
+                req.session.username = user.username;
+                req.session.isAdmin = user.admin;
+
+                console.log('Login successful for user:', user.username);
+                res.json({ message: 'Login successful', isAdmin: user.admin });
+            } else {
+                console.log('Invalid credentials for user:', user.username);
+                res.status(401).send('Invalid credentials');
+            }
         } else {
+            console.log('Login failed: no such user found');
             res.status(401).send('Invalid credentials');
         }
     } catch (err) {
@@ -421,6 +434,7 @@ app.post('/api/login', async (req, res) => {
         res.status(500).send('Internal server error');
     }
 });
+
 app.post('/api/logout', (req, res) => {
     req.session.destroy((err) => {
         if (err) {
