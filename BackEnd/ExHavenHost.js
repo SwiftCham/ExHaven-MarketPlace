@@ -445,18 +445,21 @@ app.get('/api/get-cart', (req, res) => {
   res.json({ cart: req.session.cart || [] });
 });
 
-app.post('/api/update-shipping-info', async (req, res) => {
+app.put('/api/update-shipping-info', async (req, res) => {
+    const { shippingInfo } = req.body;
+
     if (!req.session.userId) {
         return res.status(401).send('User not authenticated');
     }
+
     try {
-        const shippingInfo = req.body;
         const updatedUser = await UserModel.findByIdAndUpdate(req.session.userId, {
-            $set: { shippingInfo }
-        }, { new: true });
-        res.json({ message: "Shipping information updated", shippingInfo: updatedUser.shippingInfo });
+            $set: { shippingInfo: shippingInfo }
+        }, { new: true }).lean();
+
+        res.json({ message: 'Shipping information updated successfully', shippingInfo: updatedUser.shippingInfo });
     } catch (error) {
-        console.error('Error updating shipping information:', error);
+        console.error('Error updating shipping info:', error);
         res.status(500).send('Failed to update shipping information');
     }
 });
