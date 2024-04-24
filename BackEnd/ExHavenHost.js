@@ -298,16 +298,20 @@ app.put('/api/update-user-details', async (req, res) => {
             return res.status(404).send('User not found');
         }
 
-        if (password && newPassword && await bcrypt.compare(password, user.password)) {
-            const hashedNewPassword = await bcrypt.hash(newPassword, saltRounds);
-            user.password = hashedNewPassword;
+        if (password && newPassword) {
+            if (await bcrypt.compare(password, user.password)) {
+                const hashedNewPassword = await bcrypt.hash(newPassword, saltRounds);
+                user.password = hashedNewPassword;
+            } else {
+                return res.status(403).send('Current password is incorrect');
+            }
         }
 
         user.username = username || user.username;
         user.email = email || user.email;
 
         await user.save();
-        res.json({ message: 'User details updated successfully' });
+        res.json({ message: 'User details updated successfully', username: user.username, email: user.email });
     } catch (error) {
         console.error('Error updating user details:', error);
         res.status(500).send('Failed to update user details');
@@ -389,43 +393,34 @@ app.post('/api/register', async (req, res) => {
         }
 
         const hashedPassword = await bcrypt.hash(password, saltRounds);
-
         const newUser = new UserModel({ username, password: hashedPassword, email });
         const savedUser = await newUser.save();
 
-        res.status(201).send({ userId: savedUser._id });
+        res.status(201).send({ userId: savedUser._id, message: "Registration successful" });
     } catch (err) {
         console.error('Error:', err);
         res.status(500).send('Internal server error');
     }
 });
-
 app.post('/api/login', async (req, res) => {
     try {
         const { username, password } = req.body;
-        const trimmedUsername = username.trim().toLowerCase(); 
-        const trimmedPassword = password.trim();
-        
-        const user = await UserModel.findOne({ username: trimmedUsername });
+        const user = await UserModel.findOne({ username: username.trim().toLowerCase() });
 
-        if (user && await bcrypt.compare(trimmedPassword, user.password)) {
+        if (user && await bcrypt.compare(password, user.password)) {
             req.session.userId = user._id;  
             req.session.username = user.username;
             req.session.isAdmin = user.admin;
 
-            req.session.cart = user.cart || [];
-            req.session.shippingInfo = user.shippingInfo || {};
-
-            res.json({ message: 'Login successful', isAdmin: user.admin, cart: req.session.cart, shippingInfo: req.session.shippingInfo });
+            res.json({ message: 'Login successful', isAdmin: user.admin });
         } else {
-            res.status(401).json({ error: 'Invalid credentials' });
+            res.status(401).send('Invalid credentials');
         }
     } catch (err) {
         console.error('Error during login:', err);
-        res.status(500).json({ error: 'Internal server error', message: err.message });
+        res.status(500).send('Internal server error');
     }
 });
-
 app.post('/api/logout', (req, res) => {
     req.session.destroy((err) => {
         if (err) {
