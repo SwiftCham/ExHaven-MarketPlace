@@ -407,7 +407,7 @@ app.post('/api/login', async (req, res) => {
         const { username, password } = req.body;
         console.log('Login attempt:', { username });
 
-        const user = await UserModel.findOne({ username: username.trim().toLowerCase() });
+        const user = await UserModel.findOne({ username: new RegExp('^' + username.trim() + '$', 'i') });
         console.log('User found:', user ? user.username : 'No user found with that username');
 
         if (user) {
