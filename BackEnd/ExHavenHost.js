@@ -305,10 +305,11 @@ app.put('/api/update-user-details', async (req, res) => {
 
         if (password && newPassword) {
             if (await bcrypt.compare(password, user.password)) {
+                const oldHash = user.password;
                 const hashedNewPassword = await bcrypt.hash(newPassword, saltRounds);
                 user.password = hashedNewPassword;
                 passwordUpdated = true;
-                console.log('Password update successful');
+                console.log(`Password update successful. Old hash: ${oldHash}, New hash: ${user.password}`);
             } else {
                 console.log('Update failed: Current password is incorrect');
                 return res.status(403).send('Current password is incorrect');
@@ -326,7 +327,6 @@ app.put('/api/update-user-details', async (req, res) => {
         res.status(500).send('Failed to update user details');
     }
 });
-
 //DELETE Methods
 app.delete('/api/deleteReptile/:id', async (req, res) => {
     try {
