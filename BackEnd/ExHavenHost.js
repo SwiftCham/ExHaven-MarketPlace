@@ -173,6 +173,24 @@ app.get('/api/getFood', async (req, res) => {
     } console.log("got food: " + req.body + " at " + Date.now());
 });
 
+// Get user information endpoint
+app.get('/api/user', async (req, res) => {
+    try {
+        if (!req.session.userId) {
+            return res.status(401).send('User not authenticated');
+        }
+        const user = await UserModel.findById(req.session.userId);
+
+        if (!user) {
+            return res.status(404).send('User not found');
+        }
+        res.status(200).json({ user });
+    } catch (error) {
+        console.error('Error fetching user:', error);
+        res.status(500).send('Failed to fetch user');
+    }
+});
+
 
 //POST Methods
 app.post('/api/addReptile', async (req, res) => {
@@ -283,31 +301,21 @@ app.put('/api/update-user', async (req, res) => {
         }
 
         const { email, password } = req.body;
-
-       
         const hashedPassword = await bcrypt.hash(password, saltRounds);
-
-       
         const updatedUser = await UserModel.findByIdAndUpdate(
             req.session.userId, // Find user by id
             { $set: { email, password: hashedPassword } }, 
             { new: true }
         );
-
-        
         if (!updatedUser) {
             return res.status(404).send('User not found');
         }
-
-        
         res.status(200).json({ message: 'User updated successfully', user: updatedUser });
     } catch (error) {
-        
         console.error('Error updating user:', error);
         res.status(500).send('Failed to update user');
     }
 });
-
 
 //DELETE Methods
 app.delete('/api/deleteReptile/:id', async (req, res) => {
