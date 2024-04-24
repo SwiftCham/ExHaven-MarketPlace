@@ -294,39 +294,55 @@ app.put('/api/update-user-details', async (req, res) => {
     try {
         const { username, email, password, newPassword } = req.body;
         console.log(`Attempting to update user details for user ID: ${req.session.userId}`);
-        
+
         const user = await UserModel.findById(req.session.userId);
         if (!user) {
             console.log('Update failed: User not found');
             return res.status(404).send('User not found');
         }
 
-        let passwordUpdated = false;
+        // Log current and new passwords
+        console.log(`Current password from the request: ${password}`);
+        console.log(`New password from the request: ${newPassword}`);
 
         if (password && newPassword) {
-            if (await bcrypt.compare(password, user.password)) {
-                const oldHash = user.password;
+            // Check if the current password is correct
+            const isMatch = await bcrypt.compare(password, user.password);
+            console.log(`Password match: ${isMatch}`);
+            
+            if (isMatch) {
+                // Hash the new password
                 const hashedNewPassword = await bcrypt.hash(newPassword, saltRounds);
+                console.log(`New hashed password: ${hashedNewPassword}`);
+                
+                // Update the password
                 user.password = hashedNewPassword;
-                passwordUpdated = true;
-                console.log(`Password update successful. Old hash: ${oldHash}, New hash: ${user.password}`);
+                
+                // Mark the password as modified
+                user.markModified('password');
+
+                console.log('Password update successful');
             } else {
                 console.log('Update failed: Current password is incorrect');
                 return res.status(403).send('Current password is incorrect');
             }
         }
 
+        // Update username and email
         user.username = username || user.username;
         user.email = email || user.email;
 
+        // Save the updated user
         await user.save();
-        console.log(`User details updated successfully for user ID: ${user._id}, Password Updated: ${passwordUpdated}`);
+        
+        console.log(`User details updated successfully for user ID: ${user._id}`);
         res.json({ message: 'User details updated successfully', username: user.username, email: user.email });
     } catch (error) {
         console.error('Error updating user details:', error);
         res.status(500).send('Failed to update user details');
     }
 });
+
 //DELETE Methods
 app.delete('/api/deleteReptile/:id', async (req, res) => {
     try {
