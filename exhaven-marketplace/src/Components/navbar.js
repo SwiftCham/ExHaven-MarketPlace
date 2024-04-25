@@ -1,5 +1,5 @@
 // NavbarWithSearch.js
-import React, { useState } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import Navbar from 'react-bootstrap/esm/Navbar';
 import Nav from 'react-bootstrap/esm/Nav';
@@ -8,17 +8,18 @@ import { Carousel } from 'react-bootstrap';
 import { Modal, Button } from 'react-bootstrap';
 import { useCart } from './cart-context';
 import { useAuth } from './AuthContext';
+import { SearchContext } from './searchContext';
 
-// import logo from '/EXHAVENLOGO.png';
 
 const CartItem = ({ item }) => {
-    const { subtractFromCart, removeFromCart } = useCart();
+    const { removeFromCart, subtractFromCart } = useCart();
+
 
     return (
         <div className="cart-item">
             <span>{item.name} - Qty: {item.quantity}</span>
-            <button onClick={() => subtractFromCart(item)}>-</button>
-            <button onClick={() => removeFromCart(item)}>Remove</button>
+            <button onClick={() => subtractFromCart(item._id)}>-</button>
+            <button onClick={() => removeFromCart(item._id)}>Remove</button>
         </div>
     );
 };
@@ -28,12 +29,15 @@ const NavbarWithSearch = () => {
     const { cartItems } = useCart();
 
     const [searchTerm, setSearchTerm] = useState('');
+    const { searchResults, setSearchResults } = useContext(SearchContext);
+    const [isSearching, setIsSearching] = useState(false);
     const navigate = useNavigate();
 
     const [showCart, setShowCart] = useState(false);
     const [showLogin, setShowLogin] = useState(false);
 
     const { login, isLoggedIn, logout } = useAuth();
+    const searchRef = useRef();
 
 
     const handleCartOpen = () => setShowCart(true);
@@ -53,13 +57,63 @@ const NavbarWithSearch = () => {
     const handleConfirmPasswordChange = (e) => setConfirmPassword(e.target.value);
     const handleRegisterEmailChange = (e) => setRegisterEmail(e.target.value);
 
-    const handleSearchChange = (e) => { // Updates the search term when the user types in the search box
-        setSearchTerm(e.target.value);  //updates search term
+    const handleSearchChange = (e) => {
+        const value = e.target.value;
+        setSearchTerm(value);
+        if (value.length >= 2) {
+            setIsSearching(true);
+        } else {
+            setIsSearching(false);
+            setSearchResults([]);
+        }
     };
 
-    const handleSearchSubmit = (e) => {
+    const performSearch = async (term) => {
+        setIsSearching(false); 
+        const response = await fetch(`https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/search?q=${encodeURIComponent(term)}`);
+        const data = await response.json();
+        setSearchResults({ query: term, results: data });
+        navigate(`/search?query=${encodeURIComponent(term)}`); 
+    };
+
+
+    useEffect(() => {
+        if (searchTerm.length < 2) {
+            setIsSearching(false);
+            return;
+        }
+
+        const delayDebounce = setTimeout(async () => {
+            try {
+                const response = await fetch(`https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/search?q=${encodeURIComponent(searchTerm)}`);
+                const data = await response.json();
+                setSearchResults({ query: searchTerm, results: data });
+            } catch (error) {
+                console.error('Search error:', error);
+            }
+        }, 300);
+
+        return () => clearTimeout(delayDebounce);
+    }, [searchTerm, setSearchResults]);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (searchRef.current && !searchRef.current.contains(event.target)) {
+                setIsSearching(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
+    const handleSearchSubmit = async (e) => {
         e.preventDefault();
-        navigate(`/search?query=${encodeURIComponent(searchTerm)}`);
+        if (!searchTerm.trim()) return;
+
+        performSearch(searchTerm.trim());
     };
 
     const handleLoginSubmit = async () => {
@@ -70,28 +124,28 @@ const NavbarWithSearch = () => {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    username: loginUsername,
+                    username: loginUsername.trim().toLowerCase(),
                     password: loginPassword,
                 }),
                 credentials: 'include'
             });
             if (response.ok) {
                 const data = await response.json();
-                login(data); 
+                login(data);
                 console.log('Login success:', data);
                 handleLoginClose();
             } else {
-                let errorData = 'Login failed: Unknown error';
-                if (response.headers.get('content-type')?.includes('application/json')) {
-                    errorData = await response.json();
-                }
+                const errorData = await response.json();
                 console.error('Login failed:', errorData);
+                alert(`Login failed: ${errorData.error || 'Unknown error'}`);
             }
         } catch (error) {
             console.error('An unexpected error occurred:', error);
+            alert(`Login failed: ${error.message}`);
         }
     };
-    
+
+
     const handleRegisterSubmit = async (e) => {
         e.preventDefault();
         if (registerPassword !== confirmPassword) {
@@ -151,17 +205,28 @@ const NavbarWithSearch = () => {
                         <Nav.Link as={Link} to="/account-page">Account</Nav.Link>
                     </Nav>
                 </Container>
-                <form onSubmit={handleSearchSubmit}>
-                    <input
-                        type="text"
-                        placeholder="Search Site..."
-                        value={searchTerm}
-                        onChange={handleSearchChange}
-                    />
-                    <button type="submit">Search</button>
-                </form>
+                <div className="search-container" ref={searchRef} style={{ position: 'relative' }}>
+                    <form onSubmit={handleSearchSubmit} style={{ display: 'flex' }}>
+                        <input
+                            type="text"
+                            placeholder="Search Site..."
+                            value={searchTerm}
+                            onChange={handleSearchChange}
+                            style={{ width: '200px' }}
+                        />
+                        <button type="submit">Search</button>
+                    </form>
+                    {isSearching && searchResults?.results?.length > 0 && (
+                        <div className="search-results-dropdown">
+                            {searchResults.results.map(item => (
+                                <div key={item._id} onClick={() => navigate(`/search?query=${encodeURIComponent(item.name)}`)}>
+                                    {item.name} - €{item.price}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </Navbar>
-
             <Modal show={showCart} onHide={handleCartClose}>
                 <Modal.Header closeButton>
                     <Modal.Title>Cart</Modal.Title>

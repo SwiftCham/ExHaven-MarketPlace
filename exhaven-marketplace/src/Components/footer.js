@@ -26,7 +26,7 @@ const Footer = () => {
         const onScroll = () => {
             const bottomPosition = document.body.offsetHeight;
             const scrolledPosition = window.innerHeight + window.scrollY;
-            const threshold = 50; // You can adjust the threshold as needed
+            const threshold = 50; 
     
             // Check if the scroll position is within the threshold of the bottom
             if (scrolledPosition >= bottomPosition - threshold) {

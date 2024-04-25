@@ -42,6 +42,7 @@
   padding: 10px;
   margin: 10px;
   border-radius: 5px;
+  position: relative;
 }
 
 .buy-button {
@@ -94,41 +95,119 @@
   bottom: 0; 
 }
 
+.cart-item-container {
+  padding: 10px;
+  list-style-type: none;
+  background: #f0f0f0;
+  border-radius: 5px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+}
 
-.cart-item {
+.cart-item-image {
+  width: 50px;
+  height: auto;
+  margin-right: 10px;
+  border-radius: 5px;
+}
+
+.cart-item-description {
+  flex-grow: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #ccc;
 }
 
-.cart-item button {
-  background-color: #f8f9fa;
-  color: #333;
-  border: 1px solid #ddd;
-  padding: 0.25rem 0.75rem;
-  margin-left: 0.5rem;
+.cart-item-name {
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+.cart-item-buttons {
+  margin-left: 10px;
+}
+
+.cart-button {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  margin-left: 5px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
 }
 
-.cart-item button:hover {
-  background-color: #e9ecef;
+.cart-button:hover {
+  background: #0056b3;
 }
 
-
-.subtract-btn {
-  background-color: #ffeecf;
-  color: #daa520; 
+.cart-total {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 20px;
 }
 
-.remove-btn {
-  background-color: #ffcfcf;
-  color: #d9534f; 
+.order-proceed-button {
+  background: #28a745;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  margin-top: 20px;
 }
 
-.cart-item button i {
-  margin-right: 5px;
+.order-proceed-button:hover {
+  background: #218838;
+}
+
+.carousel-item img {
+  max-height: 700px; 
+  object-fit: cover; 
+}
+.search-container {
+  position: relative;
+}
+
+.search-results-dropdown {
+  position: absolute;
+  top: 100%; /* Below the search bar */
+  left: 0;
+  right: 0; /* Adjust this if you want a smaller dropdown */
+  background: #f7f7f7;
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  z-index: 5;
+  max-height: 300px; /* You can set a max height */
+  overflow-y: auto; /* Make it scrollable */
+  width: auto; /* Or set a fixed width */
+}
+
+.search-result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Adjust space between items */
+  padding: 8px 15px; /* Padding inside each result */
+  border-bottom: 1px solid #ddd; /* Separator between items */
+}
+
+.search-result-item img {
+  width: 30px; /* Smaller image size */
+  height: 30px; /* Maintain aspect ratio */
+  object-fit: cover; /* Cover the size box without stretching */
+  margin-right: 10px;
+}
+
+.search-result-item:last-child {
+  border-bottom: none; /* No border for the last item */
+}
+
+.search-result-item:hover {
+  background-color: rgba(235, 148, 7, 0.832); 
+}
+
+nav {
+  position: relative;
+  z-index: 10p;
 }

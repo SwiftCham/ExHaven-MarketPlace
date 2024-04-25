@@ -1,44 +1,84 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { useLocation } from 'react-router-dom';
-import axios from 'axios';
 import Card from 'react-bootstrap/Card';
-import './search-results.css'
+import './search-results.css';
+import { SearchContext } from './searchContext';
+import { useCart } from './cart-context';
+import Modal from 'react-bootstrap/Modal';
 
 const SearchResults = () => {
-    const [results, setResults] = useState({ movies: [], music: [] }); //state for search results
-    const location = useLocation();  //used to get the current location
+    const [results, setResults] = useState([]);
+    const { searchResults, setSearchResults } = useContext(SearchContext);
+    const { addToCart } = useCart();
+    const [showModal, setShowModal] = useState(false);
+    const [selectedImage, setSelectedImage] = useState('');
 
-    // Extract the search query from the URL
-    const searchQuery = new URLSearchParams(location.search).get('query'); //gets search query from URL
-
+    const location = useLocation();
+    const searchQuery = new URLSearchParams(location.search).get('query');
 
     useEffect(() => {
-        const fetchResults = () => {
-            axios.get(`http://localhost:4000/api/searchStock?q=${encodeURIComponent(searchQuery)}`) //api endpoint for search
-                .then((res) => {
-                    setResults(res.data);
-                })
-                .catch((error) => {
-                    console.error('Error fetching search results:', error);
-                });
+        const performNewSearch = async () => {
+            const response = await fetch(`https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/search?q=${encodeURIComponent(searchQuery)}`);
+            const data = await response.json();
+            setSearchResults({ query: searchQuery, results: data });
+            setResults(data);
         };
 
-        if (searchQuery) {
-            fetchResults();
+        if (searchQuery && (!searchResults || searchResults.query !== searchQuery)) {
+            performNewSearch();
         }
-    }, [searchQuery]); //re-renders when searchQuery changes
+    }, [searchQuery, setSearchResults, searchResults]);
+
+    const handleAddToCart = (item) => {
+        addToCart(item);
+    };
+
+    const openModal = (imageUrl) => {
+        setSelectedImage(imageUrl);
+        setShowModal(true);
+    };
+
+    const closeModal = () => {
+        setShowModal(false);
+    };
+
+
 
     return (
-        <div>
-            <h2>Search Results for "{searchQuery}"</h2>
-            <div className="search-results-container">
-                <div className="products-column">
-                    <h3>Product Listing</h3>
-                    
-                </div>
+        <div className='main-content'>
+            <h2>Search Results</h2>
+            <div className='row'>
+                {results.length > 0 ? results.map((item) => (
+                    <div className='col-sm-4 mb-3' key={item._id}>
+                        <Card className="h-100 product-card" onClick={() => openModal(item.image)}>
+                            <Card.Img variant="top" src={item.image} className='product-img' />
+                            <Card.Body>
+                                <Card.Title>{item.name}</Card.Title>
+                                <Card.Text>{item.description}</Card.Text>
+                                <Card.Text>Price: €{item.price}</Card.Text>
+                                {item.stock > 0 ? (
+                                    <>
+                                        <Card.Text>Stock: {item.stock}</Card.Text>
+                                        <button className='buy-button' onClick={() => handleAddToCart(item)}>Add to Cart</button>
+                                    </>
+                                ) : (
+                                    <Card.Text className="text-muted">Out of stock</Card.Text>
+                                )}
+                            </Card.Body>
+                        </Card>
+                    </div>
+                )) : <p>No results found.</p>}
             </div>
+            {/* Modal for full-size image */}
+            <Modal show={showModal} onHide={closeModal} centered>
+                <Modal.Header closeButton />
+                <Modal.Body>
+                    <img src={selectedImage} alt="Full Size" style={{ width: '100%' }} />
+                </Modal.Body>
+            </Modal>
         </div>
     );
 };
+
 
 export default SearchResults;

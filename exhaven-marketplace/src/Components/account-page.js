@@ -1,112 +1,108 @@
-import React from 'react';
-import { Modal, Button } from 'react-bootstrap';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 
+const AccountSettings = () => {
+    const { user, updateUserDetails, fetchUserData, isLoggedIn } = useAuth();
+    const [formData, setFormData] = useState({
+        username: '',
+        email: '',
+        currentPassword: '',
+        newPassword: ''
+    });
 
-const AccountPage = () => {
-  // Your component logic goes here
-  const [email, setEmail] = React.useState('');
-  const [password, setPassword] = React.useState('');
-  const [showPassword, setShowPassword] = React.useState(false);
+    
+    useEffect(() => {
+        let didCancel = false; 
 
-  const [showChangeEmail, setShowChangeEmail] = React.useState(false);
-  const [showChangePassword, setShowChangePassword] = React.useState(false);
+        const getUserData = async () => {
+            if (isLoggedIn && !user) {
+                try {
+                    await fetchUserData();
+                } catch (error) {
+                    if (!didCancel) { 
+                        console.error(error);
+                    }
+                }
+            }
+        };
 
-  const handleChangeEmailOpen = () => setShowChangeEmail(true);
-  const handleChangePasswordOpen = () => setShowChangePassword(true);
-  const handleChangeEmailClose = () => setShowChangeEmail(false);
-  const handleChangePasswordClose = () => setShowChangePassword(false);
+        getUserData();
 
+        return () => {
+            didCancel = true; 
+        };
+    }, [isLoggedIn, user]); 
 
+    useEffect(() => {
+        if (user) {
+            setFormData({
+                username: user.username || '',
+                email: user.email || '',
+                currentPassword: '',
+                newPassword: ''
+            });
+        }
+    }, [user]);
 
-  const handleEmailChange = (event) => {
-    setEmail(event.target.value);
-  };
+    const handleChange = event => {
+        const { name, value } = event.target;
+        setFormData(prevFormData => ({
+            ...prevFormData,
+            [name]: value
+        }));
+    };
 
-  const handlePasswordChange = (event) => {
-    setPassword(event.target.value);
-  };
+    const handleSubmit = async event => {
+        event.preventDefault();
+        if (!isLoggedIn) {
+            alert('You must be logged in to update your account details.');
+            return;
+        }
+        try {
+            await updateUserDetails(formData);
+        } catch (error) {
+            console.error('Error updating user details:', error);
+            alert('Failed to update user details.');
+        }
+    };
 
-  const handleTogglePassword = () => {
-    setShowPassword(!showPassword);
-  };
+    if (!isLoggedIn) {
+        return (
+            <div>
+                <h1>Account Settings</h1>
+                <p>You must be logged in to view and update your account settings.</p>
+            </div>
+        );
+    }
 
-  return (
-    <div>
-      <h1>View Account</h1>
-      <div style={{ border: '2px solid black' }}>
-        <div style={{ textAlign: 'left' }}>
-          <label>Email:</label>
-          <input type="text" value={email} onChange={handleEmailChange} readOnly />
-          <br /><a href="#" onClick={handleChangeEmailOpen}>Change email?</a>
+    return (
+        <div>
+            <h1>Account Settings</h1>
+            <form onSubmit={handleSubmit}>
+                <label>
+                    Username:
+                    <input type="text" name="username" value={formData.username} onChange={handleChange} />
+                </label>
+                <br />
+                <label>
+                    Email:
+                    <input type="email" name="email" value={formData.email} onChange={handleChange} />
+                </label>
+                <br />
+                <label>
+                    Current Password:
+                    <input type="password" name="currentPassword" value={formData.currentPassword} onChange={handleChange} />
+                </label>
+                <br />
+                <label>
+                    New Password (leave blank if you do not want to change it):
+                    <input type="password" name="newPassword" value={formData.newPassword} onChange={handleChange} />
+                </label>
+                <br />
+                <button type="submit">Update Details</button>
+            </form>
         </div>
-        <div style={{ textAlign: 'left' }}>
-          <label>Password:</label>
-          <input type={showPassword ? 'text' : 'password'} value={password} onChange={handlePasswordChange} readOnly />
-          <button onClick={handleTogglePassword}>{showPassword ? 'Hide' : 'Show'}</button>
-          <br /><a href="#" onClick={handleChangePasswordOpen}>Change password?</a>
-        </div>
-        <div style={{ textAlign: 'left' }}>
-          <label>Orders:</label>
-          <br />
-          <br />
-        //TODO: Implement Order history
-          <br />
-          <br />
-          <br />
-        </div>
-        <div style={{ textAlign: 'left' }}>
-          <label>Billing Address</label>
-          <br />
-          <br />
-        //TODO: implement address get function
-          <br />
-          <br />
-          <br />
-          <Button variant="secondary" >Edit Address</Button>
-        </div>
-      </div>
-
-
-      <Modal show={showChangeEmail} onHide={handleChangeEmailClose}>
-        <Modal.Header closeButton>
-          <Modal.Title>Change Email</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <input type="text" placeholder="Email" />
-          <p></p>
-          <input type="password" placeholder="Password" />
-          <p></p>
-          <button>Change Email</button>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={handleChangeEmailClose}>
-            Close
-          </Button>
-        </Modal.Footer>
-      </Modal>
-
-      <Modal show={showChangePassword} onHide={handleChangePasswordClose}>
-        <Modal.Header closeButton>
-          <Modal.Title>Change Password</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <input type="password" placeholder="Current Password" />
-          <p></p>
-          <input type="password" placeholder="New Password" />
-          <input type="password" placeholder="Confirm New Password" />
-          <p></p>
-          <button>Change Password</button>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={handleChangePasswordClose}>
-            Close
-          </Button>
-        </Modal.Footer>
-      </Modal>
-
-    </div>
-  );
+    );
 };
 
-
-export default AccountPage;
+export default AccountSettings;

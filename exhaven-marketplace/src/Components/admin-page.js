@@ -46,7 +46,7 @@ const AdminPage = () => {
     };
 
     useEffect(() => {
-        if (isAdmin && action !== 'add') { // Ensure that items are fetched only if the user is an admin and not adding a new item
+        if (isAdmin && action !== 'add') { 
             fetchItems(itemType);
         }
     }, [itemType, action, isAdmin]);
