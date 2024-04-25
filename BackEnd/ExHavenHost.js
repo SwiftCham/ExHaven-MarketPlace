@@ -590,40 +590,54 @@ app.post('/api/clear-cart', (req, res) => {
 app.post('/api/process-order', async (req, res) => {
     const session = await mongoose.startSession();
     session.startTransaction();
+
     try {
-        const { username, products, address, total, email } = req.body;
-        if (!username || !products || !address || !total || !email) {
-            throw new Error('Missing required order fields');
-        }
-        for (const { _id, quantity } of products) { 
-            const product = await ProductModel.findById(_id).session(session);
-            if (product.stock < quantity) {
-                throw new Error(`Not enough stock for product ${product.name}`);
-            }
-            product.stock -= quantity;
-            await product.save({ session });
+        const { username, cartItems, address, email } = req.body;
+
+        if (!username || !cartItems || !address || !email) {
+            throw new Error('Missing required fields');
         }
         const order = new OrderModel({
-            username,
-            products,
-            address,
-            total,
-            email,
+            username: username,
+            checkout: cartItems.map(item => ({ productId: item._id, quantity: item.quantity })),
+            address: address,
+            email: email,
             timeOfPurchase: new Date().toISOString()
         });
+
+        for (const cartItem of cartItems) {
+            let product;
+            if (cartItem.type === 'reptile') {
+                product = await ReptileModel.findById(cartItem._id).session(session);
+            } else if (cartItem.type === 'bird') {
+                product = await BirdModel.findById(cartItem._id).session(session);
+            } else if (cartItem.type === 'food') {
+                product = await FoodModel.findById(cartItem._id).session(session);
+            } else if (cartItem.type === 'product') {
+                product = await ProductModel.findById(cartItem._id).session(session);
+            
+            if (!product) {
+                throw new Error('Product not found');
+            }
+            if (product.stock < cartItem.quantity) {
+                throw new Error(`Not enough stock for ${product.name}`);
+            }
+            product.stock -= cartItem.quantity;
+            await product.save({ session });
+        }
         await order.save({ session });
         await session.commitTransaction();
+        session.endSession();
 
-        res.status(201).json({ message: 'Order processed successfully' });
+        res.status(201).json({ message: 'Order processed successfully', orderId: order._id });
     } catch (error) {
         await session.abortTransaction();
-        console.error('Failed to process order:', error);
-        res.status(500).json({ error: 'Failed to process order' });
-    } finally {
-        // End the session
         session.endSession();
+        console.error('Order processing failed:', error);
+        res.status(500).json({ error: 'Order processing failed' });
     }
 });
+
 
 //PORT
 const server = app.listen(port, () => {
