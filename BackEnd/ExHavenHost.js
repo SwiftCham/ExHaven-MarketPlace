@@ -597,6 +597,8 @@ app.post('/api/process-order', async (req, res) => {
         if (!username || !cartItems || !address || !email) {
             throw new Error('Missing required fields');
         }
+
+        // Create a new order object to save later
         const order = new OrderModel({
             username: username,
             checkout: cartItems.map(item => ({ productId: item._id, quantity: item.quantity })),
@@ -605,16 +607,18 @@ app.post('/api/process-order', async (req, res) => {
             timeOfPurchase: new Date().toISOString()
         });
 
+        // Update the stock for each cart item
         for (const cartItem of cartItems) {
             let product;
             if (cartItem.type === 'reptile') {
                 product = await ReptileModel.findById(cartItem._id).session(session);
             } else if (cartItem.type === 'bird') {
                 product = await BirdModel.findById(cartItem._id).session(session);
-            } else if (cartItem.type === 'food') {
+            }else if (cartItem.type === 'food') {
                 product = await FoodModel.findById(cartItem._id).session(session);
             } else if (cartItem.type === 'product') {
                 product = await ProductModel.findById(cartItem._id).session(session);
+            }
             
             if (!product) {
                 throw new Error('Product not found');
@@ -625,12 +629,17 @@ app.post('/api/process-order', async (req, res) => {
             product.stock -= cartItem.quantity;
             await product.save({ session });
         }
+
+        // Save the order
         await order.save({ session });
+
+        // Commit the transaction
         await session.commitTransaction();
         session.endSession();
 
         res.status(201).json({ message: 'Order processed successfully', orderId: order._id });
     } catch (error) {
+        // If any error occurs, abort the transaction and end the session
         await session.abortTransaction();
         session.endSession();
         console.error('Order processing failed:', error);
