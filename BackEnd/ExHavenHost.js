@@ -587,6 +587,44 @@ app.post('/api/clear-cart', (req, res) => {
         });
 });
 
+app.post('/api/process-order', async (req, res) => {
+    const session = await mongoose.startSession();
+    session.startTransaction();
+    try {
+        const { username, products, address, total, email } = req.body;
+        if (!username || !products || !address || !total || !email) {
+            throw new Error('Missing required order fields');
+        }
+        for (const { _id, quantity } of products) { 
+            const product = await ProductModel.findById(_id).session(session);
+            if (product.stock < quantity) {
+                throw new Error(`Not enough stock for product ${product.name}`);
+            }
+            product.stock -= quantity;
+            await product.save({ session });
+        }
+        const order = new OrderModel({
+            username,
+            products,
+            address,
+            total,
+            email,
+            timeOfPurchase: new Date().toISOString()
+        });
+        await order.save({ session });
+        await session.commitTransaction();
+
+        res.status(201).json({ message: 'Order processed successfully' });
+    } catch (error) {
+        await session.abortTransaction();
+        console.error('Failed to process order:', error);
+        res.status(500).json({ error: 'Failed to process order' });
+    } finally {
+        // End the session
+        session.endSession();
+    }
+});
+
 //PORT
 const server = app.listen(port, () => {
     console.log(`Server running on port ${port}`);
