@@ -201,6 +201,24 @@ app.get('/api/getCarouselItems', async (req, res) => {
   }
 });
 
+app.get('/api/search', async (req, res) => {
+    const searchQuery = req.query.q;
+    const regex = new RegExp(searchQuery, 'i'); 
+
+    try {
+        const reptiles = await ReptileModel.find({ name: regex }).exec();
+        const birds = await BirdModel.find({ name: regex }).exec();
+        const foods = await FoodModel.find({ name: regex }).exec();
+        const products = await ProductModel.find({ name: regex }).exec();
+        const combinedResults = [...reptiles, ...birds, ...foods, ...products];
+
+        res.json(combinedResults);
+    } catch (err) {
+        console.error('Error during search:', err);
+        res.status(500).send('Internal server error');
+    }
+});
+
 // Get user information endpoint
 app.get('/api/user', async (req, res) => {
     if (!req.session.userId) {
