@@ -102,9 +102,8 @@ const foodSchema = new mongoose.Schema({
 const orderSchema = new mongoose.Schema({
     username: String,
     products: [{
-        productId: mongoose.Schema.Types.ObjectId, 
-        quantity: Number,
-        type: String, 
+        productId: mongoose.Schema.Types.ObjectId,
+        quantity: Number
     }],
     address: {
         addressLine1: String,
@@ -116,8 +115,9 @@ const orderSchema = new mongoose.Schema({
     },
     email: String,
     total: Number,
-    timeOfPurchase: Date,
+    timeOfPurchase: Date
 });
+
 
 
 //models for calling within routing
