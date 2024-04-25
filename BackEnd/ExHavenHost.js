@@ -65,7 +65,9 @@ const reptileSchema = new mongoose.Schema({
     price: Number,
     description: String,
     image: String,
+    type: { type: String, default: 'reptile' },
     stock: Number
+    
 });
 
 const birdSchema = new mongoose.Schema({
@@ -75,6 +77,7 @@ const birdSchema = new mongoose.Schema({
     price: Number,
     description: String,
     image: String,
+    type: { type: String, default: 'bird' },
     stock: Number
 });
 
@@ -83,6 +86,7 @@ const productSchema = new mongoose.Schema({
     price: Number,
     image: String,
     description: String,
+    type: { type: String, default: 'product' },
     stock: Number
 });
 
@@ -91,14 +95,30 @@ const foodSchema = new mongoose.Schema({
     price: Number,
     image: String,
     description: String,
+    type: { type: String, default: 'food' },
     stock: Number
 });
 
 const orderSchema = new mongoose.Schema({
     username: String,
-    products: Array,
-    total: Number
+    products: [{
+        productId: mongoose.Schema.Types.ObjectId, 
+        quantity: Number,
+        type: String, 
+    }],
+    address: {
+        addressLine1: String,
+        addressLine2: String,
+        city: String,
+        state: String,
+        postCode: String,
+        country: String
+    },
+    email: String,
+    total: Number,
+    timeOfPurchase: Date,
 });
+
 
 //models for calling within routing
 const UserModel = mongoose.model('User', userSchema);
@@ -597,54 +617,48 @@ app.post('/api/process-order', async (req, res) => {
     session.startTransaction();
 
     try {
-        const { username, cartItems, address, email } = req.body;
+        const { username, items, address, email } = req.body;
 
-        if (!username || !cartItems || !address || !email) {
+        if (!username || !items || !address || !email) {
             throw new Error('Missing required fields');
         }
 
-        // Create a new order object to save later
         const order = new OrderModel({
             username: username,
-            checkout: cartItems.map(item => ({ productId: item._id, quantity: item.quantity })),
+            products: items.map(item => ({ productId: item._id, quantity: item.quantity })),
             address: address,
             email: email,
+            total: req.body.total,
             timeOfPurchase: new Date().toISOString()
         });
 
-        // Update the stock for each cart item
-        for (const cartItem of cartItems) {
+        for (const item of items) {
             let product;
-            if (cartItem.type === 'reptile') {
-                product = await ReptileModel.findById(cartItem._id).session(session);
-            } else if (cartItem.type === 'bird') {
-                product = await BirdModel.findById(cartItem._id).session(session);
-            }else if (cartItem.type === 'food') {
-                product = await FoodModel.findById(cartItem._id).session(session);
-            } else if (cartItem.type === 'product') {
-                product = await ProductModel.findById(cartItem._id).session(session);
+            if (item.type === 'reptile') {
+                product = await ReptileModel.findById(item._id).session(session);
+            } else if (item.type === 'bird') {
+                product = await BirdModel.findById(item._id).session(session);
+            }else if (item.type === 'food') {
+                product = await FoodModel.findById(item._id).session(session);
+            } else if (item.type === 'product') {
+                product = await ProductModel.findById(item._id).session(session);
             }
             
             if (!product) {
                 throw new Error('Product not found');
             }
-            if (product.stock < cartItem.quantity) {
+            if (product.stock < item.quantity) {
                 throw new Error(`Not enough stock for ${product.name}`);
             }
-            product.stock -= cartItem.quantity;
+            product.stock -= item.quantity;
             await product.save({ session });
         }
-
-        // Save the order
         await order.save({ session });
-
-        // Commit the transaction
         await session.commitTransaction();
         session.endSession();
 
         res.status(201).json({ message: 'Order processed successfully', orderId: order._id });
     } catch (error) {
-        // If any error occurs, abort the transaction and end the session
         await session.abortTransaction();
         session.endSession();
         console.error('Order processing failed:', error);
