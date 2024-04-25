@@ -221,20 +221,25 @@ app.get('/api/search', async (req, res) => {
 
 // Get user information endpoint
 app.get('/api/user', async (req, res) => {
+    console.log('Received request for user data with session:', req.session);
     if (!req.session.userId) {
+        console.log('No user ID in session');
         return res.status(401).send('Unauthorized');
     }
     try {
         const user = await UserModel.findById(req.session.userId);
         if (!user) {
+            console.log('User not found for ID:', req.session.userId);
             return res.status(404).send('User not found');
         }
+        console.log('User found:', user);
         res.json({ user: { username: user.username, email: user.email, admin: user.admin } });
     } catch (error) {
         console.error('Error fetching user data:', error);
         res.status(500).send('Internal server error');
     }
 });
+
 
 
 //POST Methods
