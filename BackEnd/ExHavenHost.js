@@ -24,7 +24,7 @@ app.use(session({
     secret: process.env.SESSION_SECRET || 'secret',
     resave: false,
     saveUninitialized: true,
-    cookie: { secure: 'auto', httpOnly: true }
+    cookie: { secure: 'auto', httpOnly: false }
 }));
 
 //database credentials
