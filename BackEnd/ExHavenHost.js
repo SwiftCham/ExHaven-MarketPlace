@@ -666,6 +666,22 @@ app.post('/api/process-order', async (req, res) => {
     }
 });
 
+// GET Method to fetch all orders
+app.get('/api/getOrders', async (req, res) => {
+    if (!req.session.isAdmin) {
+        return res.status(403).send('Access denied');
+    }
+
+    try {
+        const orders = await OrderModel.find().populate('products.productId');
+        res.json(orders);
+    } catch (error) {
+        console.error('Failed to fetch orders:', error);
+        res.status(500).send('Internal server error');
+    }
+});
+
+
 
 //PORT
 const server = app.listen(port, () => {
