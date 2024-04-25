@@ -165,6 +165,42 @@ app.get('/api/getFood', async (req, res) => {
     } console.log("got food: " + req.body + " at " + Date.now());
 });
 
+const getRandomDocuments = async (model, count) => {
+  const totalCount = await model.countDocuments();
+  const randomIndexes = [];
+  while (randomIndexes.length < count) {
+    const randomIndex = Math.floor(Math.random() * totalCount);
+    if (!randomIndexes.includes(randomIndex)) {
+      randomIndexes.push(randomIndex);
+    }
+  }
+  const randomDocuments = await Promise.all(
+    randomIndexes.map(randomIndex =>
+      model.findOne().skip(randomIndex)
+    )
+  );
+  return randomDocuments.filter(doc => doc !== null);
+};
+
+app.get('/api/getCarouselItems', async (req, res) => {
+  try {
+    const countPerCategory = 1;
+
+    const reptiles = await getRandomDocuments(ReptileModel, countPerCategory);
+    const birds = await getRandomDocuments(BirdModel, countPerCategory);
+    const products = await getRandomDocuments(ProductModel, countPerCategory);
+    const foods = await getRandomDocuments(FoodModel, countPerCategory);
+
+    const combinedItems = [...reptiles, ...birds, ...products, ...foods];
+    combinedItems.sort(() => Math.random() - 0.5);
+
+    res.json(combinedItems);
+  } catch (error) {
+    console.error('Error fetching carousel items:', error);
+    res.status(500).send('Internal server error');
+  }
+});
+
 // Get user information endpoint
 app.get('/api/user', async (req, res) => {
     if (!req.session.userId) {
