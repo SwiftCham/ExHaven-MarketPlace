@@ -48,6 +48,45 @@
   input[type=text]::placeholder, input[type=number]::placeholder {
     color: #bbb;
   }
+  .ordersContainer {
+    margin: 1rem;
+    padding: 1rem;
+    border: 2px solid #ddd; 
+    border-radius: 8px; 
+}
+
+.orderCard {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background-color: #f8f8f8; 
+    border-radius: 8px; 
+    border: 1px solid #ccc; 
+}
+
+.productsList {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+}
+
+.productCapsule {
+    display: inline-block; 
+    margin-right: 0.5rem;
+    padding: 0.5rem 1rem;
+    background-color: #e9e9e9; 
+    border-radius: 999px; 
+    border: 1px solid #ccc; 
+}
+
+.orderAddress {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: orange; 
+  border-radius: 8px; 
+  border: 2px solid #e67e22;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  color: white; 
+}
+
+
   
-  /* Add any additional styles or overrides as needed */
   

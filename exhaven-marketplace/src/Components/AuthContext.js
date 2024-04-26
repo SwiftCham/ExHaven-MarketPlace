@@ -1,4 +1,4 @@
-import React, { createContext, useEffect, useState, useContext } from 'react';
+import React, { createContext, useEffect, useState, useContext, useCallback } from 'react';
 
 const AuthContext = createContext(null);
 
@@ -24,6 +24,9 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('isAdmin', data.isAdmin);
         setIsLoggedIn(true);
         setIsAdmin(data.isAdmin);
+        await fetchUserData();
+        localStorage.setItem('user', JSON.stringify(user));
+        console.log('User in storage:', user);
 
     };
 
@@ -40,6 +43,7 @@ export const AuthProvider = ({ children }) => {
             localStorage.removeItem('isAdmin');
             localStorage.removeItem('shippingInfo');
             localStorage.removeItem('cartItems');
+            localStorage.removeItem('user');
             setIsLoggedIn(false);
             setIsAdmin(false);
         });
@@ -77,17 +81,26 @@ export const AuthProvider = ({ children }) => {
     
     
 
-    const fetchUserData = async () => {
-        const response = await fetch('https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/user', {
-            credentials: 'include'
-        });
-        if (!response.ok) {
-            throw new Error('Failed to fetch user data');
+    const fetchUserData = useCallback(async () => {
+        try {
+            const response = await fetch('https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/user', {
+                credentials: 'include'
+            });
+            if (!response.ok) {
+                throw new Error('Failed to fetch user data');
+            }
+            const data = await response.json();
+            setUser(data.user);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            return data.user; 
+        } catch (error) {
+            console.error('Error fetching user data:', error);
+            return null; 
         }
-        const data = await response.json();
-        setUser(data.user);
-    };
-
+    }, []);
+    
+    
+    
     return (
         <AuthContext.Provider value={{ isLoggedIn, isAdmin, login, logout, updateUserDetails, fetchUserData }}>
             {children}

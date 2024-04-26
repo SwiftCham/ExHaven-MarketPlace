@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from './AuthContext'; // Ensure this path is correct
+import { useAuth } from './AuthContext'; 
 import styles from './admin-page.module.css';
 
 const AdminPage = () => {
@@ -7,6 +7,7 @@ const AdminPage = () => {
     const [itemType, setItemType] = useState('birds');
     const [items, setItems] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
+    const [orders, setOrders] = useState([]);
     const [formData, setFormData] = useState({
         name: '',
         image: '',
@@ -46,14 +47,33 @@ const AdminPage = () => {
     };
 
     useEffect(() => {
-        if (isAdmin && action !== 'add') { 
+        if (isAdmin && action !== 'add') {
             fetchItems(itemType);
         }
+        if (isAdmin && action === 'orders') {
+            fetchOrders();
+        }
     }, [itemType, action, isAdmin]);
+
+    const fetchOrders = async () => {
+        const response = await fetch('https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/getOrders', {
+            credentials: 'include'
+        });
+        if (response.ok) {
+            const data = await response.json();
+            setOrders(data);
+            console.log('Orders:', data);
+        } else {
+            alert('Failed to fetch orders');
+        }
+    };
 
     const handleActionChange = (e) => {
         setAction(e.target.value);
         setSelectedItem(null);
+        if (e.target.value !== 'orders') {
+            setOrders([]);
+        }
         setFormData({
             name: '',
             image: '',
@@ -132,24 +152,24 @@ const AdminPage = () => {
             },
             body: body
         })
-        .then(response => response.json())
-        .then(data => {
-            setFormData({
-                name: '',
-                image: '',
-                species: '',
-                price: '',
-                description: '',
-                stock: ''
+            .then(response => response.json())
+            .then(data => {
+                setFormData({
+                    name: '',
+                    image: '',
+                    species: '',
+                    price: '',
+                    description: '',
+                    stock: ''
+                });
+                if (action !== 'add') {
+                    fetchItems(itemType);
+                }
+                console.log('Success:', data);
+            })
+            .catch(error => {
+                console.error('Error:', error);
             });
-            if (action !== 'add') {
-                fetchItems(itemType);
-            }
-            console.log('Success:', data);
-        })
-        .catch(error => {
-            console.error('Error:', error);
-        });
     };
 
     if (!isAdmin) {
@@ -169,53 +189,85 @@ const AdminPage = () => {
                     Action:
                     <select value={action} onChange={handleActionChange}>
                         <option value="add">Add</option>
-                        <option value="update">Edit</option>
+                        <option value="update">Update</option>
                         <option value="delete">Delete</option>
+                        <option value="orders">View Orders</option>
                     </select>
                 </label>
                 <br />
-                
-                <label>
-                    Item Type:
-                    <select value={itemType} onChange={handleItemTypeChange}>
-                        <option value="birds">Birds</option>
-                        <option value="reptiles">Reptiles</option>
-                        <option value="food">Food</option>
-                        <option value="products">Products</option>
-                    </select>
-                </label>
-                <br />
-                
-                {action !== 'add' && (
-                    <label>
-                        Select Item:
-                        <select value={selectedItem || ''} onChange={handleItemChange}>
-                            {items.map((item) => (
-                                <option key={item._id} value={item._id}>{item.name}</option>
-                            ))}
-                        </select>
-                    </label>
-                )}
-                <br />
-                
-                {action !== 'delete' && (
+
+                {action === 'orders' ? (
+                    <div className={styles.ordersContainer}>
+                        {orders.map(order => (
+                            <div key={order._id} className={styles.orderCard}>
+                                <p>Order ID: {order._id}</p>
+                                <div className={styles.productsList}>
+                                    {order.products.map(product => (
+                                        <div key={product.productId} className={styles.productCapsule}>
+                                            <p>PID: {product.productId}</p>
+                                            <p>Quantity: {product.quantity}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className={styles.orderAddress}>
+                                    <h4>Shipping Address:</h4>
+                                    <p>{order.address.addressLine1}</p>
+                                    {order.address.addressLine2 && <p>{order.address.addressLine2}</p>}
+                                    <p>{order.address.city}, {order.address.state} {order.address.postCode}</p>
+                                    <p>{order.address.country}</p>
+                                </div>
+                                <p>Total: {order.total}</p>
+                                <p>Email: {order.email}</p>
+                                <p>Time of Purchase: {new Date(order.timeOfPurchase).toLocaleString()}</p>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
                     <>
-                        <input type="text" name="name" placeholder="Name" value={formData.name} onChange={handleInputChange} />
-                        <input type="text" name="image" placeholder="Image URL" value={formData.image} onChange={handleInputChange} />
-                        {itemType !== 'products' && itemType !== 'food' && (
+                        <label>
+                            Item Type:
+                            <select value={itemType} onChange={handleItemTypeChange}>
+                                <option value="birds">Birds</option>
+                                <option value="reptiles">Reptiles</option>
+                                <option value="food">Food</option>
+                                <option value="products">Products</option>
+                            </select>
+                        </label>
+                        <br />
+
+                        {action !== 'add' && (
+                            <label>
+                                Select Item:
+                                <select value={selectedItem || ''} onChange={handleItemChange}>
+                                    {items.map((item) => (
+                                        <option key={item._id} value={item._id}>{item.name}</option>
+                                    ))}
+                                </select>
+                            </label>
+                        )}
+                        <br />
+
+                        {action !== 'delete' && (
                             <>
-                                <input type="text" name="species" placeholder="Species" value={formData.species} onChange={handleInputChange} />
+                                <input type="text" name="name" placeholder="Name" value={formData.name} onChange={handleInputChange} />
+                                <input type="text" name="image" placeholder="Image URL" value={formData.image} onChange={handleInputChange} />
+                                {itemType !== 'products' && itemType !== 'food' && (
+                                    <>
+                                        <input type="text" name="species" placeholder="Species" value={formData.species} onChange={handleInputChange} />
+                                    </>
+                                )}
+                                <input type="text" name="price" placeholder="Price" value={formData.price} onChange={handleInputChange} />
+                                <input type="text" name="description" placeholder="Description" value={formData.description} onChange={handleInputChange} />
+                                <input type="number" name="stock" placeholder="Stock" value={formData.stock} onChange={handleInputChange} />
                             </>
                         )}
-                        <input type="text" name="price" placeholder="Price" value={formData.price} onChange={handleInputChange} />
-                        <input type="text" name="description" placeholder="Description" value={formData.description} onChange={handleInputChange} />
-                        <input type="number" name="stock" placeholder="Stock" value={formData.stock} onChange={handleInputChange} />
                     </>
                 )}
                 <br />
-
                 <input type="submit" value={action.charAt(0).toUpperCase() + action.slice(1)} />
             </form>
+            <br />
+            <br />
         </div>
     );
 };

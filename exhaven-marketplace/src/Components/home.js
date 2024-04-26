@@ -39,6 +39,9 @@ const Home = () => {
                 and healthiest specimens as well as all the equipment and knowledge needed to care for them, all in one
                 place, and one price.
             </p>
+            <br />
+        <br />
+        <br />
         </div>
     );
 };

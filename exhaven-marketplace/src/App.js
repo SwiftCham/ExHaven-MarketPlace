@@ -11,7 +11,6 @@ import ViewBirds from './Components/view-birds';
 import ViewReptiles from './Components/view-reptiles';
 import ViewProducts from './Components/view-products';
 import ViewFood from './Components/view-food';
-import ViewCart from './Components/shopping-cart';
 import OrderConfirmation from './Components/order-confirmation';
 import AdminPage from './Components/admin-page';
 import Footer from './Components/footer';
@@ -37,9 +36,7 @@ function App() {
                   <Route path="/view-reptiles" element={<ViewReptiles />} />
                   <Route path="/view-products" element={<ViewProducts />} />
                   <Route path="/view-food" element={<ViewFood />} />
-                  <Route path="/view-cart" element={<ViewCart />} />
                   <Route path="/order-confirmation" element={<OrderConfirmation />} />
-                  <Route path="/login" element={<Login />} />
                   <Route path="/admin-page" element={<AdminPage />} />
 
                   <Route path="/search" element={<SearchResults searchQuery={new URLSearchParams(window.location.search).get('query')} />} />

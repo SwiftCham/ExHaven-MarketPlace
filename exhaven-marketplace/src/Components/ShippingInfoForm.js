@@ -18,6 +18,7 @@ const ShippingInfoForm = ({ onSave }) => {
     const handleSubmit = (e) => {
         e.preventDefault();
         onSave(shippingInfo);
+        console.log('Shipping info saved:', shippingInfo);
     };
 
     return (
