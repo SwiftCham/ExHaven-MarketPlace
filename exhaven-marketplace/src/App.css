@@ -61,7 +61,7 @@
 }
 
 .card-text-scroll {
-  overflow-y: auto; /* Add a scrollbar if text overflows */
+  overflow-y: auto; 
   height: 100px; 
 }
 
@@ -172,30 +172,30 @@
 
 .search-results-dropdown {
   position: absolute;
-  top: 100%; /* Below the search bar */
+  top: 100%; 
   left: 0;
-  right: 0; /* Adjust this if you want a smaller dropdown */
+  right: 0; 
   background: #f7f7f7;
   border-radius: 0 0 5px 5px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   z-index: 5;
-  max-height: 300px; /* You can set a max height */
-  overflow-y: auto; /* Make it scrollable */
-  width: auto; /* Or set a fixed width */
+  max-height: 300px; 
+  overflow-y: auto; 
+  width: auto; 
 }
 
 .search-result-item {
   display: flex;
   align-items: center;
-  justify-content: space-between; /* Adjust space between items */
-  padding: 8px 15px; /* Padding inside each result */
-  border-bottom: 1px solid #ddd; /* Separator between items */
+  justify-content: space-between; 
+  padding: 8px 15px;
+  border-bottom: 1px solid #ddd; 
 }
 
 .search-result-item img {
-  width: 30px; /* Smaller image size */
-  height: 30px; /* Maintain aspect ratio */
-  object-fit: cover; /* Cover the size box without stretching */
+  width: 30px; 
+  height: 30px; 
+  object-fit: cover; 
   margin-right: 10px;
 }
 
@@ -210,4 +210,9 @@
 nav {
   position: relative;
   z-index: 10p;
+}
+
+.buy-button.disabled {
+  background-color: rgb(255, 0, 0); 
+  cursor: not-allowed;
 }

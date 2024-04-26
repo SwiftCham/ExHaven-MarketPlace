@@ -47,4 +47,8 @@
   .delete-button {
     margin-right: 0; 
   }
+  .buy-button.disabled {
+    background-color: rgb(255, 0, 0); 
+    cursor: not-allowed;
+}
   

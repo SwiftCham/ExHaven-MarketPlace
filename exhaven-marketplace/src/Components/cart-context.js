@@ -25,21 +25,34 @@ export const CartProvider = ({ children }) => {
         .catch(error => console.error('Error fetching cart:', error));
     };
 
-    const addToCart = (item) => {
-        fetch('https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/add-to-cart', {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ item })
-        })
-        .then(response => response.json())
-        .then(data => {
-            setCartItems(data.cart);
-        })
-        .catch(error => console.error('Error adding to cart:', error));
+    const addToCart = (itemToAdd) => {
+        const existingCartItem = cartItems.find(item => item._id === itemToAdd._id);
+        const currentQuantityInCart = existingCartItem ? existingCartItem.quantity : 0;
+        
+        if (currentQuantityInCart < itemToAdd.stock) {
+            fetch('https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/add-to-cart', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ item: itemToAdd })
+            })
+            .then(response => response.json())
+            .then(data => {
+                setCartItems(data.cart);
+            })
+            .catch(error => console.error('Error adding to cart:', error));
+        } else {
+            alert("You've reached the stock limit for this item.");
+        }
     };
+
+    const canAddMoreToCart = (item) => {
+        const existingCartItem = cartItems.find(cartItem => cartItem._id === item._id);
+        return existingCartItem ? (existingCartItem.quantity < item.stock) : true;
+    };
+    
 
     const subtractFromCart = (itemId) => {
         fetch('https://exhaven-marketplace-backend-4a159014697f.herokuapp.com/api/subtract-from-cart', {
@@ -79,7 +92,8 @@ export const CartProvider = ({ children }) => {
         addToCart,
         subtractFromCart,
         removeFromCart,
-        fetchCartItems
+        fetchCartItems,
+        canAddMoreToCart
     };
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

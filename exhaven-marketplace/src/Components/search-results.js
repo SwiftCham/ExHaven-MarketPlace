@@ -9,7 +9,7 @@ import Modal from 'react-bootstrap/Modal';
 const SearchResults = () => {
     const [results, setResults] = useState([]);
     const { searchResults, setSearchResults } = useContext(SearchContext);
-    const { addToCart } = useCart();
+    const { addToCart, canAddMoreToCart } = useCart();
     const [showModal, setShowModal] = useState(false);
     const [selectedImage, setSelectedImage] = useState('');
 
@@ -29,7 +29,8 @@ const SearchResults = () => {
         }
     }, [searchQuery, setSearchResults, searchResults]);
 
-    const handleAddToCart = (item) => {
+    const handleAddToCart = (item, event) => {
+        event.stopPropagation();
         addToCart(item);
     };
 
@@ -55,15 +56,21 @@ const SearchResults = () => {
                             <Card.Body>
                                 <Card.Title>{item.name}</Card.Title>
                                 <Card.Text>{item.description}</Card.Text>
+                                <Card.Text>Stock: {item.stock}</Card.Text>
                                 <Card.Text>Price: €{item.price}</Card.Text>
-                                {item.stock > 0 ? (
-                                    <>
-                                        <Card.Text>Stock: {item.stock}</Card.Text>
-                                        <button className='buy-button' onClick={() => handleAddToCart(item)}>Add to Cart</button>
-                                    </>
-                                ) : (
-                                    <Card.Text className="text-muted">Out of stock</Card.Text>
-                                )}
+                                {
+                                    item.stock > 0 && canAddMoreToCart(item) ? (
+                                        <button
+                                            className='buy-button'
+                                            onClick={(event) => handleAddToCart(item, event)}
+                                            disabled={!canAddMoreToCart(item)} // Use the function here
+                                        >
+                                            Add to Cart
+                                        </button>
+                                    ) : (
+                                        <Card.Text className="text-muted">Out of stock</Card.Text>
+                                    )
+                                }
                             </Card.Body>
                         </Card>
                     </div>
